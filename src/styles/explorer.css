@@ -1,0 +1,366 @@
+.shell[data-theme="midnight-dunes"][data-main="off"] {
+  --bg: #101215;
+  --side: #15181d;
+  --panel: #181b20;
+  --surface: #1c2026;
+  --line: #ffffff14;
+  --border: #ffffff24;
+  --muted: #a4adbc;
+  --fg: #e9eef5;
+  --ink: #8cbdff;
+  --accent: #659cf3;
+  --control: #ffffff05;
+  --wash: #ffffff0a;
+  --selected: #26364d;
+  --button: #306ac8;
+  --radius: 9px;
+  --small: 6px;
+  --shadow: none;
+}
+.shell .brand {
+  height: 78px;
+}
+.shell header {
+  min-height: 80px;
+  padding-block: 14px;
+}
+.shell h1 {
+  font-size: 24px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.shell .intro {
+  min-width: 0;
+}
+.shell .intro p {
+  font-size: 13px;
+  margin: 5px 0 0;
+}
+.shell .header-actions {
+  flex-shrink: 0;
+}
+.shell .tabs {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.shell .tabs button {
+  padding: 6px 9px;
+}
+.shell .setup {
+  max-width: 630px;
+  margin: clamp(0px, 4vh, 60px) auto;
+  padding: clamp(16px, 2.2vw, 32px);
+}
+.scope-list {
+  display: grid;
+  margin: 16px 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.scope-list label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+.scope-list label + label {
+  border-top: 1px solid var(--line);
+}
+.scope-list label:has(:checked) {
+  background: var(--selected);
+}
+.scope-list label:hover {
+  background-color: var(--wash);
+}
+.scope-list small,
+.scope-preview code {
+  display: block;
+  margin-top: 3px;
+}
+.scope-preview {
+  border: 1px solid var(--border);
+  border-radius: var(--small);
+  margin: 12px 0;
+  padding: 14px;
+  background: var(--wash);
+}
+.settings .locations {
+  margin: 0 0 20px;
+}
+.shell .locations input {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.explorer {
+  container-type: inline-size;
+}
+.totals {
+  display: flex;
+  gap: 22px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: var(--radius);
+}
+.totals span {
+  color: var(--muted);
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 13px;
+}
+.totals strong {
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
+.catalog {
+  border: 1px solid var(--border);
+  background: var(--panel);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.catalog > p {
+  padding: 16px;
+}
+.shell .project-line {
+  display: grid;
+  width: 100%;
+  grid-template-columns:
+    minmax(0, 2.5fr) minmax(0, 1fr) minmax(0, 0.9fr)
+    minmax(0, 1fr) minmax(0, 0.68fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 0 14px;
+  font-size: 13px;
+  text-align: left;
+  border-top: 1px solid var(--line);
+}
+.catalog .columns {
+  min-height: 36px;
+  font-size: 12px;
+  color: var(--muted);
+  border: 0;
+  background: var(--wash);
+}
+.project-line button,
+.shell .child {
+  background: transparent;
+  border: 0;
+  justify-content: start;
+  text-align: left;
+  padding: 0;
+  min-width: 0;
+}
+.project-line button {
+  padding-block: 9px;
+  gap: 10px;
+}
+.project-line svg {
+  flex-shrink: 0;
+  color: var(--ink);
+  display: inline;
+}
+.project-line .twisty {
+  padding: 10px 5px;
+  margin-right: 4px;
+}
+.project-line span,
+.project-line small,
+.project-line b {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+}
+.project-line small {
+  color: var(--muted);
+  margin-top: 4px;
+  font-size: 12px;
+}
+.project-line > :last-child {
+  justify-content: end;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.project-name {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.project-name b {
+  font-size: 15px;
+}
+.project-line:not(.columns):hover,
+.shell .child:hover {
+  background: var(--wash);
+}
+.shell .child {
+  min-height: 56px;
+  padding-inline: 14px;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: #0001;
+}
+.shell .child > span:first-child {
+  padding: 7px 0 7px 21px;
+  margin-left: 18px;
+  border-left: 1px solid var(--border);
+}
+.shell [aria-pressed="true"] {
+  background: var(--selected);
+}
+.shell .danger {
+  color: var(--red);
+}
+.shell .dirty {
+  color: var(--orange);
+}
+.shell .clean {
+  color: var(--green);
+}
+@container (width < 720px) {
+  .shell .project-line {
+    grid-template-columns:
+      minmax(0, 2fr) minmax(0, 1fr) minmax(0, 0.9fr)
+      minmax(0, 0.75fr);
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .project-line > :nth-child(4) {
+    display: none;
+  }
+  .totals {
+    gap: 10px;
+  }
+}
+@container (width < 510px) {
+  .shell .project-line {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .project-line > :nth-child(3) {
+    display: none;
+  }
+}
+.topology {
+  overflow: auto;
+  padding: 16px;
+  border-block: 1px solid var(--border);
+  text-align: center;
+}
+.topology > b {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+}
+.topology > div {
+  display: flex;
+  justify-content: safe center;
+  min-width: max-content;
+}
+.topology > div > div {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 24px 6px 8px;
+  max-width: 240px;
+}
+.topology > div > div:before {
+  content: "";
+  position: absolute;
+  width: 1px;
+  background: var(--ink);
+  height: 24px;
+  top: 0;
+  left: 50%;
+}
+.topology > div > div:after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--ink);
+}
+.topology > div > div:first-child:after {
+  left: 50%;
+}
+.topology > div > div:last-child:after {
+  right: 50%;
+}
+.topology button {
+  display: grid;
+  gap: 6px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.side,
+.conflict-group,
+.revision {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+  overflow-wrap: anywhere;
+}
+.side h3 {
+  white-space: pre-line;
+}
+.patch summary {
+  color: var(--ink);
+  font: 13px var(--mono);
+  padding: 10px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.patch pre,
+.revision pre {
+  white-space: pre-wrap;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  padding: 10px;
+  background: var(--bg);
+}
+.patch .hunk {
+  color: var(--ink);
+}
+.shell .graph {
+  height: 42px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.shell .graph b,
+.shell .graph small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.shell .graph small {
+  max-width: 30%;
+}
+.shell .repo-detail {
+  overflow-x: auto;
+}
+.shell .map-panel .map {
+  border-radius: var(--small);
+  display: block;
+}
+.shell .map-panel .line b {
+  overflow-wrap: anywhere;
+}
+.shell footer {
+  flex-wrap: wrap;
+}
+.shell .content article {
+  background: var(--surface);
+}
