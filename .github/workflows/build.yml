@@ -23,6 +23,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
       - run: pnpm lint
+      - run: pnpm test
       - run: cargo fmt --manifest-path src-tauri/Cargo.toml --check
       - run: pnpm tauri build
       - run: cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
