@@ -1,0 +1,46 @@
+# Worktree
+
+A local desktop utility for inspecting Git worktrees on Windows and macOS. This checkout contains the first application implementation. Native validation, signing and release qualification are outstanding. Use disposable repositories for evaluation, especially for operations that change or remove files.
+
+## Run locally
+
+Install Git, Node 24, pnpm 10.29.3 and stable Rust with rustfmt and Clippy. Windows requires MSVC C++ Build Tools, the Windows SDK and WebView2. macOS requires Xcode Command Line Tools.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm tauri dev
+```
+
+The Vite development server listens on loopback port 1420. Use the desktop app for native commands.
+
+## First session
+
+1. Open **Projects**. Choose your account, one accessible profile, the local profiles directory, all fixed local drives or handpicked folders. Review the actual paths, then select **Allow and scan**. Worktree never requests administrator access. Directory names must be visited to find Git projects, but unrelated folders are never measured. Inaccessible entries, symlinks, junctions, remote drives and unsupported Git configurations may limit coverage.
+2. Projects appear as they are validated. Expand a project to inspect linked checkouts, or open its name for the **Worktrees** list and graph. The **Changes** tab shows index and working changes, untracked filenames and unresolved conflicts. The `worktree.agent` Git configuration key is the only source for agent identity.
+3. **History** shows reachable commits and the worktrees pointing at them. Select a commit for metadata and expandable patches. Choose branches, worktree heads or loaded commits as comparison endpoints. **Conflicts** separates unmerged entries, isolated committed merge predictions and paths touched on both sides. Uncommitted edits are excluded from predictions. Resolve conflicts in your editor.
+4. **Branches** shows local branches and locally known remote-tracking references. The comparison base defaults to the saved choice, origin HEAD, main or master, when available. Choose an explicit local base before branch or worktree removal. **Fetch origin** contacts the remote only after confirmation. Other inspection uses available local objects.
+5. **Storage** measures logical bytes automatically. Select a category, project, worktree and folder to drill down. Tracked files outside dependency, build and cache directories are grouped as source and assets. Shared Git metadata is counted once per project. Hard-linked files are separate in the global total. Folder details are capped at the 100 largest entries per level with the remainder aggregated. Sizes can differ from physical allocation.
+6. For eligible generated directories use **Review folder cleanup**. Only fully ignored folders with complete evidence can be moved to system trash. Links, tracked files, nested repositories and recent writes block cleanup. Stop builds and editors before confirming. Emptying system trash is a separate user action. **Storage → Cleanup** separately reviews worktrees and stale registrations. Removing a worktree retains its branch.
+7. **Settings** can add, replace or forget locations without deleting repository files. **Refresh** rechecks known projects. **Rescan All** repeats discovery across approved locations. Native watchers monitor handpicked locations and known project paths where possible. Use a rescan for new projects elsewhere, moved repositories, unavailable locations or missed events. Press Ctrl+K on Windows or ⌘K on macOS for navigation and search.
+
+## Appearance and dashboard
+
+Under **Main artwork**, Midnight Dunes offers Moonlit desert, Aurora fjord, Ember canyon and Violet orbit. Japan Pixel offers Mountain sunset, Mount Fuji, Cherry blossoms and Lakeside torii. The preview cards show the current combination for each style.
+
+**Settings → Appearance** switches between Midnight Dunes and Japan Pixel. Set Main artwork or Sidebar artwork to Off independently. Each style remembers its choices when you switch or restart. Restore theme defaults resets only the selected style. Old System, Light and Dark selections open in Midnight Dunes. Changing artwork does not initiate discovery, fetch or storage scans.
+
+New installations start in Midnight Dunes with artwork disabled. Existing installations retain their preferences. The Projects view displays the latest available repository observation or commit time and marks partial measurements. Activity contains local observations for this session.
+
+The application bundles the illustrations, Pixelify Sans and DotGothic16 Latin fonts, and Lucide and Pixelarticons symbols. License notices are in [public/licenses](public/licenses). Other scripts use available system fonts.
+
+## Privacy and recovery
+
+Rust handles Git subprocesses, scanning, native dialogs and local preferences. React renders snapshots and submits scoped commands. No accounts, analytics or application backend are used. Git operations run with restricted configuration, so repositories using custom helpers, filters or object stores may have limited support.
+
+The app stores approved roots, base references, successful fetch timestamps and display settings in `preferences-v1.json` under the Tauri application configuration directory. The local catalog in `catalog-v1.json` stores approved project paths, branch and worktree summaries, commit counts and last measured sizes. It excludes changes, commit messages, patches and activity history. Cached results are revalidated on launch. If preferences are corrupted, close the app and move that file aside before restarting. Restore access to unavailable drives before investigating missing worktrees. After a failed stash apply, inspect conflicts before retrying. The stash is retained.
+
+## Validation and packaging
+
+Follow [AGENTS.md](AGENTS.md) for build and validation commands. Run `pnpm test` for frontend tests. Native tests use temporary repositories. Run `pnpm tauri build` for platform bundles. The Windows target is NSIS and the macOS target is an app bundle. Confirm the production identifier, signing and macOS notarization before distribution.
+
+See [PLAN.md](PLAN.md) for implementation status, limitations and verification evidence.
