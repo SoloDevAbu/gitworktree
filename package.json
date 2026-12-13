@@ -5,6 +5,7 @@
   "type": "module",
   "packageManager": "pnpm@10.29.3",
   "scripts": {
+    "test": "vitest run",
     "dev": "vite",
     "build": "pnpm typecheck && vite build",
     "typecheck": "tsc --noEmit",
@@ -14,7 +15,12 @@
     "tauri": "tauri"
   },
   "dependencies": {
+    "@fontsource-variable/pixelify-sans": "^5.3.1",
+    "@fontsource/dotgothic16": "^5.3.2",
+    "@tauri-apps/api": "^2.13.0",
     "clsx": "^2",
+    "lucide-react": "^1.91.0",
+    "pixelarticons": "^2.4.2",
     "react": "^19",
     "react-dom": "^19",
     "tailwind-merge": "^3"
@@ -23,6 +29,7 @@
     "@eslint/js": "^10.0.1",
     "@tailwindcss/vite": "^4",
     "@tauri-apps/cli": "^2",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
@@ -30,10 +37,12 @@
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7",
     "globals": "^17",
+    "jsdom": "^31.2.0",
     "prettier": "^3",
     "tailwindcss": "^4",
     "typescript": "^6",
     "typescript-eslint": "^8",
-    "vite": "^8"
+    "vite": "^8",
+    "vitest": "^5.1.2"
   }
 }
