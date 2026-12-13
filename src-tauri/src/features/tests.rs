@@ -1,0 +1,293 @@
+use super::*;
+#[test]
+fn confirmed_cleanup_rechecks_files_and_preserves_branch() {
+    let (_temp, mut w, p) = fixture();
+    let old = UNIX_EPOCH + std::time::Duration::from_secs(1600000000);
+    let amended = cmd("git")
+        .current_dir(&p)
+        .env("GIT_COMMITTER_DATE", "2020-09-13T12:26:40Z")
+        .args([
+            "-c",
+            "commit.gpgsign=false",
+            "-c",
+            "core.hooksPath=/dev/null",
+            "commit",
+            "--amend",
+            "--no-edit",
+            "--date=2020-09-13T12:26:40Z",
+        ])
+        .output()
+        .unwrap();
+    assert!(amended.status.success());
+    git(&p, &["worktree", "add", "-b", "parallel", "../other tree"]).unwrap();
+    git(
+        &p,
+        &[
+            "config",
+            "remote.origin.fetch",
+            "+refs/heads/*:refs/remotes/origin/*",
+        ],
+    )
+    .unwrap();
+    git(&p, &["update-ref", "refs/remotes/origin/parallel", "HEAD"]).unwrap();
+    git(
+        &p,
+        &["branch", "--set-upstream-to=origin/parallel", "parallel"],
+    )
+    .unwrap();
+    let q = p.parent().unwrap().join("other tree");
+    let file = q.join("one");
+    let age = || {
+        fs::File::options()
+            .write(true)
+            .open(&file)
+            .unwrap()
+            .set_modified(old)
+            .unwrap()
+    };
+    age();
+    w.prefs
+        .bases
+        .insert(p.join(".git"), "refs/heads/main".into());
+    w.inventory();
+    let id = w.key(&q);
+    let review = w.preview(vec![id.clone()]).unwrap();
+    assert_eq!(
+        review["items"].as_array().unwrap().len(),
+        1,
+        "{}",
+        review["blocked"][0][1]
+    );
+    let token = review["token"].as_str().unwrap().to_owned();
+    let result = w
+        .confirm_with(token.clone(), |_| {
+            fs::write(&file, "late change").unwrap();
+            Ok(())
+        })
+        .unwrap();
+    assert!(!result[0].as_str().unwrap().ends_with("Removed"));
+    assert_eq!(fs::read_to_string(&file).unwrap(), "late change");
+    assert!(w.confirm_with(token, |_| Ok(())).is_err());
+    fs::write(&file, "base").unwrap();
+    age();
+    let review = w.preview(vec![id]).unwrap();
+    let token = review["token"].as_str().unwrap().to_owned();
+    let result = w.confirm_with(token, |_| Ok(())).unwrap();
+    assert!(result[0].as_str().unwrap().ends_with("Removed"));
+    assert!(!q.exists());
+    assert!(p.join("one").is_file());
+    assert!(git(&p, &["show-ref", "--verify", "refs/heads/parallel"]).is_ok());
+}
+#[test]
+fn ignored_files_and_staged_changes_are_distinct() {
+    let (_tmp, _, p) = fixture();
+    fs::write(p.join(".git/info/exclude"), ".env\n").unwrap();
+    fs::write(p.join(".env"), "local").unwrap();
+    assert!(changes(&p, false).unwrap().is_empty());
+    assert_eq!(changes(&p, true).unwrap()[0]["code"], "!!");
+    fs::write(p.join("one"), "stage").unwrap();
+    git(&p, &["add", "one"]).unwrap();
+    fs::write(p.join("one"), "different").unwrap();
+    assert_eq!(changes(&p, false).unwrap()[0]["code"], "MM");
+}
+#[test]
+fn unpublished_history_and_untrusted_config() {
+    let (_tmp, w, p) = fixture();
+    git(&p, &["update-ref", "refs/remotes/origin/main", "HEAD"]).unwrap();
+    git(&p, &["commit", "--allow-empty", "-m", "local"]).unwrap();
+    assert_eq!(
+        distance(&p, "HEAD", "refs/remotes/origin/main"),
+        Some([1, 0])
+    );
+    git(&p, &["config", "core.fsmonitor", "invalid-helper"]).unwrap();
+    assert!(metadata(&p, &w.prefs.roots).is_err());
+}
+#[test]
+fn rejected_worktree_link_does_not_grant_access() {
+    let (_tmp, w, p) = fixture();
+    let outside = tempfile::tempdir().unwrap();
+    let pointer = outside.path().canonicalize().unwrap();
+    let q = p.join("external");
+    fs::create_dir(&q).unwrap();
+    fs::write(q.join(".git"), format!("gitdir: {}", pointer.display())).unwrap();
+    assert_eq!(metadata(&q, &w.prefs.roots), Err("Approval required"));
+}
+fn fixture() -> (tempfile::TempDir, Workspace, PathBuf) {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().canonicalize().unwrap();
+    let repo = root.join("test repo ü");
+    fs::create_dir(&repo).unwrap();
+    git(&repo, &["init", "-b", "main"]).unwrap();
+    git(&repo, &["config", "user.name", "Test"]).unwrap();
+    git(&repo, &["config", "user.email", "test@example.invalid"]).unwrap();
+    fs::write(repo.join("one"), "base").unwrap();
+    git(&repo, &["add", "one"]).unwrap();
+    git(&repo, &["commit", "-m", "base"]).unwrap();
+    let mut ws = Workspace::default();
+    ws.prefs.roots.push(root);
+    (tmp, ws, repo)
+}
+#[test]
+fn discovery_status_and_protection() {
+    let (_tmp, mut w, p) = fixture();
+    git(&p, &["worktree", "add", "-b", "parallel", "../other tree"]).unwrap();
+    let q = p.parent().unwrap().join("other tree");
+    let data = w.inventory();
+    assert_eq!(data["groups"][0]["name"], "test repo ü");
+    assert_eq!(data["groups"][0]["rows"][1]["name"], "other tree");
+    assert_eq!(data["groups"].as_array().unwrap().len(), 1);
+    assert_eq!(data["groups"][0]["rows"].as_array().unwrap().len(), 2);
+    assert!(changes(&q, false).unwrap().is_empty());
+    fs::write(q.join("one"), "changed").unwrap();
+    fs::write(q.join("two"), "new").unwrap();
+    assert_eq!(changes(&q, false).unwrap().len(), 2);
+    assert!(w.preview(vec![w.key(&q), w.key(&p)]).unwrap()["items"]
+        .as_array()
+        .unwrap()
+        .is_empty());
+    assert!(w.confirm("invalid".to_string()).is_err());
+    assert!(q.join("two").exists());
+    assert!(w.validated("..").is_err());
+    assert!(!allowed(
+        p.parent().unwrap().parent().unwrap(),
+        &w.prefs.roots
+    ));
+}
+#[test]
+fn ancestry_and_detachment() {
+    let (_tmp, _, p) = fixture();
+    git(&p, &["switch", "-c", "topic"]).unwrap();
+    assert_eq!(distance(&p, "topic", "main"), Some([0, 0]));
+    git(&p, &["commit", "--allow-empty", "-m", "topic"]).unwrap();
+    git(&p, &["switch", "main"]).unwrap();
+    git(&p, &["commit", "--allow-empty", "-m", "main"]).unwrap();
+    assert_eq!(distance(&p, "topic", "main"), Some([1, 1]));
+    git(&p, &["switch", "--detach"]).unwrap();
+    assert!(git(&p, &["symbolic-ref", "HEAD"]).is_err());
+    assert_eq!(distance(&p, "HEAD", "missing"), None);
+}
+#[test]
+fn links_are_counted_once() {
+    let dir = tempfile::tempdir().unwrap();
+    let canonical = dir.path().canonicalize().unwrap();
+    let p = canonical.as_path();
+    fs::write(p.join("a"), [1; 64]).unwrap();
+    fs::hard_link(p.join("a"), p.join("b")).unwrap();
+    fs::write(p.join("c"), [1; 32]).unwrap();
+    let mut scan = storage::Scan::default();
+    assert_eq!(scan.walk(p, false, 0, &|_| {}).unwrap()["size"], 32);
+    assert_eq!(scan.shared, 64);
+    assert!(scan.walk(&p.join("missing"), false, 0, &|_| {}).is_err());
+}
+
+#[test]
+fn thorough_discovery_with_overlaps_and_cancellation() {
+    let (_tmp, mut w, p) = fixture();
+    let nested = p.join("node_modules").join(".hidden");
+    fs::create_dir_all(&nested).unwrap();
+    git(&nested, &["init", "-b", "main"]).unwrap();
+    w.prefs.roots.push(p.clone());
+    assert_eq!(w.inventory()["groups"].as_array().unwrap().len(), 2);
+    let stop = AtomicBool::new(true);
+    assert!(catalog::Walk::new(vec![p.clone()]).next(&stop).is_none());
+    let grant = Grant::new(&p, Scope::Folders).unwrap();
+    assert!(grant.valid(&p));
+    assert!(!grant.valid(&nested));
+    assert!(!catalog::within(&p.join("../other"), &[p]));
+}
+
+#[test]
+fn predicts_conflicts_without_changing_checkout() {
+    let (_tmp, mut w, p) = fixture();
+    git(&p, &["worktree", "add", "-b", "parallel", "../other"]).unwrap();
+    let q = p.parent().unwrap().join("other");
+    for (dir, text) in [(&p, "main version"), (&q, "other version")] {
+        fs::write(dir.join("one"), text).unwrap();
+        git(dir, &["commit", "-am", text]).unwrap();
+    }
+    let oid = git(&p, &["rev-parse", "HEAD"]).unwrap();
+    let other = git(&q, &["rev-parse", "HEAD"]).unwrap();
+    let before = fs::read(p.join(".git/index")).unwrap();
+    let data = w.inventory();
+    let g = &data["groups"][0];
+    assert_eq!(g["commits"], 3);
+    assert_eq!(g["base"], "refs/heads/main");
+    assert_eq!(g["predictions"][0]["state"], "conflict", "{g}");
+    let view = inspection::details(&p, &oid, Some(&other)).unwrap();
+    assert_eq!(view["merge"]["files"][0], "one");
+    assert_eq!(view["left"]["author"], "Test");
+    assert!(view["patch"].as_str().unwrap().contains("other version"));
+    assert_eq!(history(&p, 0, Some(&oid), "main version").unwrap().len(), 1);
+    assert!(history(&p, 0, Some("--all"), "").is_err());
+    assert_eq!(before, fs::read(p.join(".git/index")).unwrap());
+    assert_eq!(oid, git(&p, &["rev-parse", "HEAD"]).unwrap());
+    assert!(git(&p, &["merge", "parallel"]).is_err());
+    assert_eq!(changes(&p, false).unwrap()[0]["code"], "UU");
+    assert_eq!(inspection::working(&p).unwrap()["theirs"]["oid"], other);
+}
+
+#[test]
+fn category_totals_and_ignored_folder_preview() {
+    let (_tmp, mut w, p) = fixture();
+    fs::write(p.join(".git/info/exclude"), "dist/\n").unwrap();
+    let dir = p.join("dist");
+    fs::create_dir(&dir).unwrap();
+    let path = dir.join("bundle");
+    fs::write(&path, [1; 256]).unwrap();
+    fs::File::options()
+        .write(true)
+        .open(&path)
+        .unwrap()
+        .set_modified(UNIX_EPOCH + std::time::Duration::from_secs(1600000000))
+        .unwrap();
+    for i in 0..110 {
+        fs::write(p.join(format!("file-{i}")), [1; 4]).unwrap()
+    }
+    let mut scan = storage::Scan::default();
+    let tree = scan.measure(&p, &|_| {}).unwrap();
+    let parts = tree["categories"].as_array().unwrap();
+    assert_eq!(
+        parts
+            .iter()
+            .map(|v| v["size"].as_u64().unwrap())
+            .sum::<u64>(),
+        700
+    );
+    assert_eq!(
+        parts
+            .iter()
+            .find(|v| v["name"] == "Source & assets")
+            .unwrap()["size"],
+        4
+    );
+    let id = w.key(&p);
+    w.paths.insert(id.clone(), p.clone());
+    let (target, folder) = scan.targets.into_iter().next().unwrap();
+    w.targets.insert(target.clone(), (id, folder));
+    let review = w.trash_preview(target.clone()).unwrap();
+    assert_eq!(review["item"]["bytes"], 256);
+    assert!(w.trash_confirm("wrong".into()).is_err());
+    assert!(w
+        .trash_confirm(review["token"].as_str().unwrap().to_owned())
+        .is_err());
+    git(&p, &["add", "-f", "dist/bundle"]).unwrap();
+    assert!(w.trash_preview(target).is_err());
+    assert!(path.exists());
+}
+
+#[test]
+fn submodule_pointer_requires_an_exact_local_round_trip() {
+    let (_tmp, mut w, p) = fixture();
+    let sub = p.join("plugin");
+    let dir = p.join(".git/modules/plugin");
+    fs::create_dir_all(&sub).unwrap();
+    fs::create_dir_all(&dir).unwrap();
+    git(&dir, &["init", "--bare"]).unwrap();
+    git(&dir, &["config", "core.bare", "false"]).unwrap();
+    git(&dir, &["config", "core.worktree", "../../../plugin"]).unwrap();
+    fs::write(sub.join(".git"), "gitdir: ../.git/modules/plugin\n").unwrap();
+    assert_eq!(metadata(&sub, &w.prefs.roots).unwrap(), dir);
+    assert_eq!(w.inventory()["groups"].as_array().unwrap().len(), 2);
+    fs::write(dir.join("config"), "[core]\nworktree = ../../../wrong\n").unwrap();
+    assert!(metadata(&sub, &w.prefs.roots).is_err());
+}
