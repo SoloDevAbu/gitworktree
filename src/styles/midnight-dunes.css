@@ -1,0 +1,100 @@
+[data-main="night"] {
+  --scene: url("../assets/backgrounds/midnight-dunes/night.webp");
+  --thumbnail: url("../assets/backgrounds/midnight-dunes/night-thumb.webp");
+}
+[data-main="aurora"] {
+  --scene: url("../assets/backgrounds/midnight-dunes/aurora.webp");
+  --thumbnail: url("../assets/backgrounds/midnight-dunes/aurora-thumb.webp");
+}
+[data-main="canyon"] {
+  --scene: url("../assets/backgrounds/midnight-dunes/canyon.webp");
+  --thumbnail: url("../assets/backgrounds/midnight-dunes/canyon-thumb.webp");
+}
+[data-main="cosmos"] {
+  --scene: url("../assets/backgrounds/midnight-dunes/cosmos.webp");
+  --thumbnail: url("../assets/backgrounds/midnight-dunes/cosmos-thumb.webp");
+}
+[data-theme="midnight-dunes"] {
+  color-scheme: dark;
+  --bg: #10121f;
+  --side: #151725;
+  --surface: #222538;
+  --panel: linear-gradient(118deg, #2e3042be, #1e2030cf 64%, #3334498f);
+  --fg: #f6f5ff;
+  --muted: #c0c2d6;
+  --line: #c3c9ff25;
+  --border: #c4caf44a;
+  --ink: #b2a2ff;
+  --accent: #9274ff;
+  --blue: #89c5ff;
+  --green: #6ee398;
+  --orange: #ffac68;
+  --red: #ff8e88;
+  --wash: #a79cff21;
+  --control: linear-gradient(#ffffff12, #ffffff05);
+  --button: linear-gradient(160deg, #916bff, #5533d8 70%);
+  --selected: linear-gradient(120deg, #746ae585, #a8a0ff33);
+  --shadow: inset 0 1px 1px #ffffff09, 0 7px 19px #05051a24;
+  --radius: clamp(14px, 1.2vw, 20px);
+  --small: 10px;
+  --chart0: #8a78ff;
+  --chart1: #ff9a81;
+  --chart2: #ffca6c;
+  --chart3: #b393ed;
+  --chart4: #63bddc;
+  --chart-text: #10121f;
+  --mono: ui-monospace, Consolas, monospace;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.shell[data-theme="midnight-dunes"]:not([data-main="off"]) main {
+  background:
+    linear-gradient(#0d0d1820, #0c0d1938),
+    var(--scene) center/cover;
+}
+[data-sidebar="dunes"] .sidebar-art {
+  position: absolute;
+  bottom: 0;
+  inset-inline: 0;
+  height: min(64%, calc(var(--side-width) * 2.4));
+  background: url("../assets/backgrounds/midnight-dunes/dunes.webp") center
+    bottom/cover;
+  mask-image: linear-gradient(transparent, #000 38%, #000b);
+  opacity: 0.84;
+  z-index: -1;
+  pointer-events: none;
+}
+[data-theme="midnight-dunes"] .brand > span {
+  background: linear-gradient(140deg, #584790, #342858);
+}
+[data-theme="midnight-dunes"] .primary {
+  box-shadow:
+    inset 0 1px 1px #ffffff4a,
+    0 0 14px #7853ff52,
+    -3px 3px 8px #da5dff26;
+  border-color: #ac95ff99;
+}
+[data-theme="midnight-dunes"]
+  :is(
+    .repo-grid,
+    nav button,
+    .stats button,
+    .search,
+    .suggestion,
+    .agent-grid button
+  ) {
+  font-weight: 400;
+}
+[data-theme="midnight-dunes"] .repo-grid .project b {
+  font-weight: 600;
+}
+.mini[data-theme="midnight-dunes"][data-main="off"] {
+  --thumbnail: none;
+}
+.mini[data-theme="midnight-dunes"] {
+  background: var(--bg) var(--thumbnail, none) center/cover;
+}
+.mini[data-sidebar="dunes"] i {
+  background: var(--side)
+    url("../assets/backgrounds/midnight-dunes/dunes-thumb.webp") center
+    bottom/100% auto no-repeat;
+}

@@ -1,0 +1,365 @@
+[data-main="sunset"] {
+  --scene: url("../assets/backgrounds/japan-pixel/sunset.webp");
+  --thumbnail: url("../assets/backgrounds/japan-pixel/sunset-thumb.webp");
+}
+[data-main="fuji"] {
+  --scene: url("../assets/backgrounds/japan-pixel/fuji.webp");
+  --thumbnail: url("../assets/backgrounds/japan-pixel/fuji-thumb.webp");
+}
+[data-main="sakura"] {
+  --scene: url("../assets/backgrounds/japan-pixel/sakura.webp");
+  --thumbnail: url("../assets/backgrounds/japan-pixel/sakura-thumb.webp");
+}
+[data-main="torii"] {
+  --scene: url("../assets/backgrounds/japan-pixel/torii.webp");
+  --thumbnail: url("../assets/backgrounds/japan-pixel/torii-thumb.webp");
+}
+@font-face {
+  font-family: Pixelify;
+  src: url("@fontsource-variable/pixelify-sans/files/pixelify-sans-latin-wght-normal.woff2")
+    format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: DotGothic;
+  src: url("@fontsource/dotgothic16/files/dotgothic16-latin-400-normal.woff2")
+    format("woff2");
+  font-display: swap;
+}
+[data-theme="japan-pixel"] {
+  color-scheme: light;
+  --bg: #fff3e3;
+  --side: #fff2df;
+  --surface: #fff6e9;
+  --panel: linear-gradient(118deg, #fff8edeb, #fff2e1e3);
+  --fg: #171411;
+  --muted: #58493d;
+  --line: #59331532;
+  --border: #302821;
+  --ink: #a13b00;
+  --accent: #e35800;
+  --green: #3c710e;
+  --orange: #aa4700;
+  --blue: #215888;
+  --red: #ae2a09;
+  --wash: #e8700017;
+  --control: linear-gradient(#fffbf4, #ffecd6);
+  --button: linear-gradient(135deg, #ff7905, #ed5600);
+  --selected: var(--button);
+  --shadow: 0 2px 0 #30282185, 1px 4px 0 #59331511;
+  --radius: 12px;
+  --small: 7px;
+  --chart0: #fc8307;
+  --chart1: #ffbc58;
+  --chart2: #ae9c89;
+  --chart3: #f5d4ad;
+  --chart4: #e9a47e;
+  --chart-text: #211910;
+  --mono: DotGothic, ui-monospace, Consolas, monospace;
+  --font: Pixelify, "Segoe UI", sans-serif;
+}
+[data-theme="japan-pixel"].shell {
+  font-weight: 500;
+  font-size: clamp(15px, 1.1vw, 17px);
+}
+[data-theme="japan-pixel"]
+  :is(
+    small,
+    .path,
+    code,
+    pre,
+    kbd,
+    .row,
+    .branch,
+    .repo-grid,
+    .legend,
+    .event,
+    .suggestion small,
+    .line
+  ) {
+  font-family: var(--mono);
+  letter-spacing: 0.01em;
+}
+[data-theme="japan-pixel"] :is(.path, .row, code, pre, .line) {
+  font-size: 14px;
+}
+[data-theme="japan-pixel"] .icon {
+  shape-rendering: crispEdges;
+}
+[data-theme="japan-pixel"]
+  :is(
+    .brand > span,
+    .primary,
+    nav [aria-current],
+    .stats button > span:first-child
+  ) {
+  border-radius: 0;
+  clip-path: polygon(
+    0 8px,
+    4px 8px,
+    4px 4px,
+    8px 4px,
+    8px 0,
+    calc(100% - 8px) 0,
+    calc(100% - 8px) 4px,
+    calc(100% - 4px) 4px,
+    calc(100% - 4px) 8px,
+    100% 8px,
+    100% calc(100% - 8px),
+    calc(100% - 4px) calc(100% - 8px),
+    calc(100% - 4px) calc(100% - 4px),
+    calc(100% - 8px) calc(100% - 4px),
+    calc(100% - 8px) 100%,
+    8px 100%,
+    8px calc(100% - 4px),
+    4px calc(100% - 4px),
+    4px calc(100% - 8px),
+    0 calc(100% - 8px)
+  );
+}
+[data-theme="japan-pixel"] :is(.primary, nav [aria-current], .brand > span) {
+  color: #231400;
+  background: var(--button);
+  font-weight: 700;
+  border-color: transparent;
+}
+[data-theme="japan-pixel"] :is(.primary, nav [aria-current]):focus-visible {
+  box-shadow: inset 0 0 0 4px var(--fg);
+}
+[data-theme="japan-pixel"] .brand > span {
+  color: white;
+}
+[data-theme="japan-pixel"] :is(.primary, nav [aria-current]):hover {
+  filter: brightness(1.06);
+}
+[data-theme="japan-pixel"] .panel-title > .icon,
+[data-theme="japan-pixel"] .stats button:nth-child(-n + 3) .icon {
+  color: var(--accent);
+}
+[data-theme="japan-pixel"] .stats button > span:first-child,
+[data-theme="japan-pixel"] .suggestion > .icon {
+  background: none;
+}
+[data-theme="japan-pixel"] .stats button .icon {
+  width: 36px;
+  height: 36px;
+}
+[data-theme="japan-pixel"] .dot {
+  border-radius: 2px;
+  border-color: var(--fg);
+}
+[data-theme="japan-pixel"] .agent-grid button {
+  box-shadow: 0 3px #55331229;
+  border-color: #64401a44;
+}
+[data-theme="japan-pixel"] .suggestion {
+  border: 1px solid var(--line);
+  border-radius: var(--small);
+  padding: 10px;
+}
+[data-theme="japan-pixel"] .suggestion + .suggestion {
+  margin-top: 4px;
+}
+[data-theme="japan-pixel"] .event {
+  padding-left: 24px;
+  position: relative;
+}
+[data-theme="japan-pixel"] .event:before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  width: 1px;
+  height: 100%;
+  background: var(--border);
+}
+[data-theme="japan-pixel"] .event:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  background: var(--chart0);
+  border: 1px solid;
+}
+[data-theme="japan-pixel"] progress::-webkit-progress-value {
+  background: repeating-linear-gradient(90deg, var(--bar) 0 6px, #0002 6px 7px);
+}
+[data-theme="japan-pixel"] .git-state {
+  background: #fff5e9f5;
+  border-color: var(--line);
+}
+[data-theme="japan-pixel"] .header-actions {
+  align-self: end;
+}
+[data-theme="japan-pixel"] .header-actions button {
+  box-shadow:
+    0 0 0 3px #fff7ea,
+    0 0 0 4px var(--border);
+  background-color: var(--surface);
+}
+[data-theme="japan-pixel"] .header-actions .primary {
+  filter: drop-shadow(0 2px #432514);
+}
+[data-theme="japan-pixel"] header {
+  min-height: clamp(105px, 10.4vw, 166px);
+  position: relative;
+  isolation: isolate;
+}
+.shell[data-theme="japan-pixel"]:not([data-main="off"]) header:before,
+.mini[data-theme="japan-pixel"]:not([data-main="off"]):before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: 70%;
+  height: 100%;
+  background: var(--scene) right top 6px / auto min(8vw, 128px) no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #000 20%);
+  image-rendering: pixelated;
+  pointer-events: none;
+  z-index: -1;
+}
+.shell[data-theme="japan-pixel"]:not([data-main="off"]) main:before,
+.shell[data-theme="japan-pixel"]:not([data-main="off"]) main:after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: auto 0 0;
+  height: 18%;
+  background: radial-gradient(#9e7151 1px, transparent 1.1px) 0 0/4px 4px;
+  mask-image:
+    linear-gradient(165deg, transparent 69%, #000 93%),
+    linear-gradient(188deg, transparent 76%, #000 100%);
+  opacity: 0.45;
+  z-index: -1;
+}
+.shell[data-theme="japan-pixel"]:not([data-main="off"]) main:after {
+  top: 0;
+  bottom: auto;
+  transform: rotate(180deg);
+  height: 9%;
+  mask-image: linear-gradient(165deg, transparent 80%, #000);
+}
+[data-sidebar="pagoda"] .sidebar-art {
+  background: url("../assets/backgrounds/japan-pixel/pagoda.webp") left
+    bottom/contain no-repeat;
+  image-rendering: pixelated;
+  min-height: 0;
+  flex: 1;
+  margin: 8px calc(-1 * var(--pad)) -70px;
+  pointer-events: none;
+}
+[data-sidebar="pagoda"] .git-state {
+  order: 1;
+  margin-bottom: 0;
+}
+[data-theme="japan-pixel"] .intro {
+  align-self: end;
+  max-width: 32%;
+  text-shadow:
+    0 0 6px var(--bg),
+    0 0 3px var(--bg);
+}
+[data-theme="japan-pixel"] .intro p {
+  font-size: clamp(14px, 1.04vw, 17px);
+}
+[data-theme="japan-pixel"] .overview {
+  --top: clamp(260px, 18vw, 310px);
+}
+[data-theme="japan-pixel"] .overview .panel:not(button) {
+  padding-block: 12px;
+}
+[data-theme="japan-pixel"] .overview .panel-title {
+  margin-bottom: 7px;
+}
+[data-theme="japan-pixel"] .repo-grid {
+  padding-block: 3px;
+  font-weight: 600;
+}
+[data-theme="japan-pixel"] .overview .event {
+  min-height: 36px;
+}
+[data-theme="japan-pixel"] .stats button {
+  padding: 10px;
+  min-height: clamp(74px, 5.5vw, 94px);
+  gap: 8px;
+  font-size: clamp(13px, 1vw, 16px);
+}
+[data-theme="japan-pixel"] .stats strong {
+  font-size: clamp(18px, 1.8vw, 29px);
+}
+[data-theme="japan-pixel"] .agent-grid button {
+  padding-block: 9px;
+}
+[data-theme="japan-pixel"] .git-state {
+  font-size: 13px;
+}
+[data-theme="japan-pixel"] .panel-title h2 {
+  font-size: clamp(19px, 1.55vw, 26px);
+}
+[data-theme="japan-pixel"] .brand > span {
+  flex-shrink: 0;
+}
+[data-theme="japan-pixel"] .brand {
+  gap: 7px;
+  padding-inline: 0;
+}
+[data-theme="japan-pixel"] .brand strong {
+  font-size: 20px;
+}
+@media (min-width: 1100px) and (max-width: 1230px) {
+  [data-theme="japan-pixel"] .suggestions .panel-title h2 {
+    font-size: 17px;
+  }
+}
+@media (max-width: 1399px) {
+  [data-theme="japan-pixel"] .brand small {
+    display: none;
+  }
+  [data-theme="japan-pixel"] .stats strong {
+    font-size: 17px;
+  }
+  [data-theme="japan-pixel"] .overview .panel-title {
+    margin-bottom: 5px;
+  }
+}
+@media (max-width: 1099px) {
+  [data-theme="japan-pixel"] .intro {
+    max-width: none;
+    align-self: center;
+  }
+}
+.mini[data-theme="japan-pixel"] {
+  background: var(--bg);
+  position: relative;
+  isolation: isolate;
+}
+.mini[data-theme="japan-pixel"]:not([data-main="off"]):before {
+  background-image: var(--thumbnail);
+  background-size: 100% auto;
+}
+.mini[data-sidebar="pagoda"] i {
+  background: var(--side)
+    url("../assets/backgrounds/japan-pixel/pagoda-thumb.webp") left bottom/100%
+    auto no-repeat;
+}
+.shell[data-theme="japan-pixel"]:is(
+    [data-main="fuji"],
+    [data-main="sakura"],
+    [data-main="torii"]
+  )
+  header:before {
+  background-size: contain;
+  background-position: right top;
+  width: 68%;
+  mask-image: linear-gradient(90deg, transparent, #000 10%);
+}
+.shell[data-theme="japan-pixel"][data-main="sakura"] header:before {
+  background-size: auto 94%;
+  background-position: center top;
+}
+@media (max-height: 670px) {
+  .shell[data-theme="japan-pixel"]:not([data-main="off"]) header:before {
+    background-size: contain;
+  }
+}
