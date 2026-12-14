@@ -1,5 +1,34 @@
 use super::*;
 #[test]
+fn invalid_commands_and_changed_grants_fail_closed() {
+    assert!(serde_json::from_value::<Request>(json!({"op":"shell"})).is_err());
+    assert!(serde_json::from_value::<Prefs>(json!({"roots":42})).is_err());
+    let (_tmp, mut w, p) = fixture();
+    let grant = Grant::new(&p, Scope::Folders).unwrap();
+    w.prefs.grants.insert(p.clone(), grant);
+    w.paths.insert("repo".into(), p.clone());
+    assert!(w.validated("repo").is_ok());
+    assert!(w.act(&p, "repo", "create", "--help", "").is_err());
+    fs::rename(&p, p.with_file_name("moved")).unwrap();
+    fs::create_dir(&p).unwrap();
+    assert!(!w.prefs.grants[&p].valid(&p));
+    assert!(w.validated("repo").is_err());
+}
+#[test]
+fn dirty_switch_and_reordered_stash_are_blocked() {
+    let (_tmp, mut w, p) = fixture();
+    w.paths.insert("repo".into(), p.clone());
+    git(&p, &["branch", "topic"]).unwrap();
+    fs::write(p.join("one"), "first").unwrap();
+    assert!(w.act(&p, "repo", "switch", "topic", "").is_err());
+    git(&p, &["stash", "push"]).unwrap();
+    let old = git(&p, &["rev-parse", "refs/stash"]).unwrap();
+    fs::write(p.join("one"), "second").unwrap();
+    git(&p, &["stash", "push"]).unwrap();
+    assert!(w.act(&p, "repo", "drop", &old, "0").is_err());
+    assert_eq!(git(&p, &["stash", "list"]).unwrap().lines().count(), 2);
+}
+#[test]
 fn confirmed_cleanup_rechecks_files_and_preserves_branch() {
     let (_temp, mut w, p) = fixture();
     let old = UNIX_EPOCH + std::time::Duration::from_secs(1600000000);

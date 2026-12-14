@@ -159,7 +159,15 @@ impl Workspace {
         if let Some(mut c) = fs::read(dir.join("catalog-v1.json"))
             .ok()
             .and_then(|bytes| serde_json::from_slice::<Catalog>(&bytes).ok())
-            .filter(|c| c.roots == self.prefs.roots)
+            .filter(|c| {
+                c.roots == self.prefs.roots
+                    && c.roots.iter().all(|root| {
+                        self.prefs
+                            .grants
+                            .get(root)
+                            .is_some_and(|grant| grant.valid(root))
+                    })
+            })
         {
             for g in &mut c.groups {
                 g["cached"] = json!(true)
