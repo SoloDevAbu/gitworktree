@@ -2,6 +2,12 @@
 
 A local desktop utility for inspecting Git worktrees on Windows and macOS. This checkout contains the first application implementation. Native validation, signing and release qualification are outstanding. Use disposable repositories for evaluation, especially for operations that change or remove files.
 
+## Worktree Pro preview
+
+Choose **Start 7-day trial** to begin 168 hours of access. Nothing is charged. Settings shows the local end date. A large backward clock change pauses access until corrected. Projects and saved files remain on disk after expiry. Existing testers keep their preferences and opt in separately. This development build has no live checkout. Do not sell it. The planned price is USD 29 once.
+
+The native app checks Ed25519 signatures offline. Release engineering must supply the public ring at compile time through `WORKTREE_PUBLIC_KEYS` as comma-separated `id=hex` entries. Without a ring the app accepts no keys. Retain prior public keys when adding a new one. Store the signing material separately and offline. No device identification, account, license server or remote revocation is used. Removing all local state can reset a trial. Keep the original receipt and key.
+
 ## Run locally
 
 Install Git, Node 24, pnpm 10.29.3 and stable Rust with rustfmt and Clippy. Windows requires MSVC C++ Build Tools, the Windows SDK and WebView2. macOS requires Xcode Command Line Tools.

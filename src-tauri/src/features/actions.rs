@@ -209,6 +209,7 @@ impl Workspace {
         let dir = self.missing_registration(item)?;
         let target = pretty(&item.target);
         approve(&format!("Remove only the stale Git registration {} for {target}? Confirm that this workspace was deleted, not moved or temporarily offline. Keep branch {}.",pretty(&dir),item.branch))?;
+        self.check_access()?;
         if self.missing_registration(item)? != dir || item.target.try_exists().unwrap_or(true) {
             return Err("Registration changed");
         }
@@ -239,6 +240,7 @@ impl Workspace {
                     return Err("Only HTTPS and SSH origin remotes supported");
                 }
                 approve("Fetch origin and update local remote-tracking references?")?;
+                self.check_access()?;
                 git(
                     &p,
                     &["fetch", "--no-prune", "--no-recurse-submodules", "origin"],
@@ -256,6 +258,7 @@ impl Workspace {
                     return Err("Stash changed");
                 }
                 approve(&format!("{kind} stash {index} ({v}) in {}?", pretty(&p)))?;
+                self.check_access()?;
                 if list != git(&p, &["stash", "list", "--format=%H"])? {
                     return Err("Stashes changed");
                 }
@@ -297,6 +300,7 @@ impl Workspace {
                             "Delete local branch {v} at {oid} in {}?",
                             pretty(&p)
                         ))?;
+                        self.check_access()?;
                         if safe_ref(&p, v, b)? != oid {
                             return Err("Branch changed");
                         }
@@ -462,7 +466,9 @@ impl Workspace {
                     })
                     .ok_or("Open main worktree first")?;
                 let target = pretty(&p);
+                self.check_access()?;
                 ask(&format!("Remove {target} and its Git registration? Branch retained. Confirm no editor or agent is using it."))?;
+                self.check_access()?;
                 if prev.time.elapsed().as_secs() > 120 || self.evaluate(&id)? != info {
                     return Err("State changed");
                 }

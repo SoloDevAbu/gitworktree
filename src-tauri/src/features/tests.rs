@@ -1,5 +1,18 @@
 use super::*;
 #[test]
+fn locked_state_discards_workers_and_approvals() {
+    let mut w = Workspace::default();
+    assert_eq!(w.check_access(), Err(license::LOCKED));
+    w.deadline = Some(now());
+    assert_eq!(w.check_access(), Err(license::LOCKED));
+    w.ticket = "stale".into();
+    let worker = w.worker(2);
+    w.lock();
+    assert!(worker.job.unwrap().1.load(Ordering::Relaxed));
+    assert!(w.ticket.is_empty() && !w.loaded && w.paths.is_empty());
+    assert!(w.check_access().is_err());
+}
+#[test]
 fn invalid_commands_and_changed_grants_fail_closed() {
     assert!(serde_json::from_value::<Request>(json!({"op":"shell"})).is_err());
     assert!(serde_json::from_value::<Prefs>(json!({"roots":42})).is_err());
@@ -152,7 +165,10 @@ fn fixture() -> (tempfile::TempDir, Workspace, PathBuf) {
     fs::write(repo.join("one"), "base").unwrap();
     git(&repo, &["add", "one"]).unwrap();
     git(&repo, &["commit", "-m", "base"]).unwrap();
-    let mut ws = Workspace::default();
+    let mut ws = Workspace {
+        deadline: Some(u64::MAX),
+        ..Default::default()
+    };
     ws.prefs.roots.push(root);
     (tmp, ws, repo)
 }

@@ -32,8 +32,19 @@ import {
 } from "@/features/navigation/Navigation";
 import { Overview, Timeline, agents } from "@/features/dashboard/Overview";
 import { latest, summarize } from "@/features/dashboard/metrics";
+import { AccessGate, LicensePanel, Reminder } from "@/features/Access";
 export function App() {
+  return (
+    <AccessGate>
+      <Workspace />
+    </AccessGate>
+  );
+}
+export function Workspace() {
   const { saved, saving, apply, issue } = useAppearance();
+  useEffect(() => {
+    if (saved) localStorage.setItem("worktree-style", saved.theme);
+  }, [saved]);
   const [graph, setGraph] = useState(false);
   const [agent, setAgent] = useState("All");
   const [branchQuery, filterBranch] = useState("");
@@ -317,6 +328,7 @@ export function App() {
               )}
             </div>
           </header>
+          <Reminder />
           {error && (
             <div className="warning" role="alert">
               {error} <button onClick={() => fail("")}>Dismiss</button>
@@ -393,6 +405,7 @@ export function App() {
               ) : view === "Settings" ? (
                 <div className="panel settings">
                   {locations}
+                  <LicensePanel />
                   <Appearance
                     value={saved}
                     saving={saving}

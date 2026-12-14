@@ -9,7 +9,7 @@ import {
 } from "@testing-library/react";
 import { Conflicts, History } from "@/features/git/Inspection";
 import { Storage } from "@/features/storage/Storage";
-import { App } from "@/app/App";
+import { Workspace as App } from "@/app/App";
 import { StorageUsage } from "@/features/storage/StorageUsage";
 import {
   defaults,

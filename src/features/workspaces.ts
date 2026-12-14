@@ -106,7 +106,14 @@ export interface Preview {
   }[];
   blocked: string[][];
 }
+export type Access =
+  | { state: "welcome" | "clock" | "corrupt" | "expired" }
+  | { state: "trial"; end: number; observed: number }
+  | { state: "lifetime"; reference: string };
+export type AccessRequest =
+  { op: "access" | "startTrial" } | { op: "activate"; key: string };
 type Request =
+  | AccessRequest
   | { op: "trashPreview"; target: string }
   | { op: "trashConfirm"; token: string }
   | { op: "prune"; key: string }
@@ -138,7 +145,11 @@ type Request =
   | { op: "preview"; ids: string[] }
   | { op: "confirm"; token: string };
 export function call<T>(request: Request) {
-  return invoke<T>("workspace", { request });
+  return invoke<T>("workspace", { request }).catch((error: unknown) => {
+    if ((error as { code?: string })?.code === "locked")
+      window.dispatchEvent(new Event("worktree-locked"));
+    throw error;
+  });
 }
 export const bytes = (n: number) =>
   n < 1024

@@ -130,6 +130,7 @@ impl Workspace {
             .1
             .clone();
         actions::approve(&format!("Move {} to system trash? Confirm builds, editors and agents are stopped. Emptying trash frees space.",pretty(&path)))?;
+        self.check_access()?;
         if self.generated(&review.target)? != review.evidence
             || review.created.elapsed().as_secs() > 120
         {

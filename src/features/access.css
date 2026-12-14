@@ -1,0 +1,86 @@
+.merge-panes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+}
+.versions pre {
+  white-space: pre-wrap;
+  overflow: auto;
+  max-height: 40vh;
+  background: var(--bg);
+  padding: 12px;
+}
+.versions summary {
+  cursor: pointer;
+  color: var(--ink);
+  margin-block: 10px;
+}
+.pro-actions {
+  margin-bottom: var(--gap);
+}
+.pro-actions select {
+  max-width: min(100%, 240px);
+}
+.expanded-graph {
+  width: 95vw;
+  max-width: 95vw;
+  height: 90vh;
+  max-height: 90vh;
+}
+.topology .save-point {
+  border: 1px dashed var(--ink);
+  color: var(--ink);
+}
+.versions {
+  overflow-wrap: anywhere;
+  max-width: 900px;
+}
+.versions h2,
+.versions .tools,
+.versions p {
+  margin-block: 12px;
+}
+.version-row {
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+}
+.welcome .panel {
+  max-height: 90vh;
+  overflow: auto;
+}
+.shell.welcome {
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 24px;
+  background:
+    linear-gradient(90deg, var(--bg), transparent),
+    var(--scene) center / cover,
+    var(--bg);
+}
+.welcome .panel {
+  width: min(475px, 100%);
+  padding: 32px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.welcome h1 {
+  font-size: 2em;
+}
+.welcome p,
+.license p {
+  margin: 12px 0;
+}
+.license input {
+  min-width: 0;
+  flex: 1;
+}
+.license summary {
+  cursor: pointer;
+  color: var(--ink);
+  margin-block: 10px;
+}
+.license form {
+  margin-block: 12px;
+}

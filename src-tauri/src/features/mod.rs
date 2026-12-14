@@ -1,6 +1,7 @@
 mod actions;
 mod catalog;
 mod inspection;
+mod license;
 mod locations;
 mod trash;
 use locations::{Grant, Scope};
@@ -56,6 +57,7 @@ struct Missing {
 pub struct Workspace {
     prefs: Prefs,
     loaded: bool,
+    deadline: Option<u64>,
     paths: BTreeMap<String, PathBuf>,
     catalog: catalog::Catalog,
     measured: Arc<catalog::Measured>,
@@ -76,6 +78,11 @@ pub struct Workspace {
 #[derive(Deserialize)]
 #[serde(tag = "op", rename_all = "camelCase")]
 pub enum Request {
+    Access,
+    StartTrial,
+    Activate {
+        key: String,
+    },
     Refresh,
     Propose {
         scope: Scope,
@@ -153,7 +160,10 @@ pub enum Request {
     },
 }
 #[tauri::command]
-pub fn cancel_scan(app: AppHandle, job: u32) {
+pub fn cancel_scan(window: tauri::Window, app: AppHandle, job: u32) {
+    if window.label() != "main" {
+        return;
+    }
     if let Ok(mut s) = app.state::<Mutex<Workspace>>().lock() {
         if s.job.as_ref().is_some_and(|(id, _)| *id == job) {
             s.stop()
@@ -161,11 +171,28 @@ pub fn cancel_scan(app: AppHandle, job: u32) {
     }
 }
 #[tauri::command]
-pub async fn workspace(app: AppHandle, request: Request) -> Result<Value, Value> {
+pub async fn workspace(
+    window: tauri::Window,
+    app: AppHandle,
+    request: Request,
+) -> Result<Value, Value> {
+    if window.label() != "main" {
+        return Err(json!({"code":"denied","message":"Main window required"}));
+    }
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<Mutex<Workspace>>();
         let mut w = state.lock().map_err(|_| "Restart required")?;
+        let dir=app.path().app_local_data_dir().map_err(|_|license::IO)?.join("pro-v1");
+        let access=match license::access(&dir,&request,now()){
+            Ok(a)=>a,
+            Err(e) if matches!(request,Request::Activate{..})=>return Err(e),
+            Err(e)=>{w.lock();return Err(if matches!(request,Request::Access|Request::StartTrial){e}else{license::LOCKED})}
+        };
+        w.authorize(&app,access.deadline());
+        if matches!(request,Request::Access|Request::StartTrial|Request::Activate{..}){return Ok(json!(access))}
+        w.check_access()?;
         w.load(&app)?;
+        w.check_access()?;
         if let Request::Index{job,..}|Request::Scan{job,..}=&request{
             let mut worker=w.worker(*job);
             drop(w);
@@ -175,7 +202,7 @@ pub async fn workspace(app: AppHandle, request: Request) -> Result<Value, Value>
     })
     .await
     .map_err(|_| json!({"code":"worker","message":"Worker stopped"}))?
-    .map_err(|message| json!({"code":if message=="Cancelled"{"cancelled"}else{"operation"},"message":message}))
+    .map_err(|message| json!({"code":if message=="Cancelled"{"cancelled"}else if message==license::LOCKED{"locked"}else{"operation"},"message":message}))
 }
 fn display_name(path: &Path) -> String {
     path.file_name()
@@ -187,6 +214,44 @@ fn pretty(p: &Path) -> String {
     p.to_string_lossy().trim_start_matches(r"\\?\").to_owned()
 }
 impl Workspace {
+    pub fn lock(&mut self) {
+        self.stop();
+        *self = Self::default();
+    }
+    fn check_access(&self) -> R<()> {
+        if self.deadline.is_some_and(|end| now() >= end) || self.deadline.is_none() {
+            Err(license::LOCKED)
+        } else {
+            Ok(())
+        }
+    }
+    fn authorize(&mut self, app: &AppHandle, end: Option<u64>) {
+        if self.deadline.is_some_and(|v| v <= now()) || end.is_none() {
+            self.lock()
+        }
+        if self.deadline == end {
+            return;
+        }
+        self.deadline = end;
+        if let Some(deadline) = end.filter(|v| *v != u64::MAX) {
+            let a = app.clone();
+            std::thread::spawn(move || loop {
+                std::thread::sleep(std::time::Duration::from_secs(
+                    deadline.saturating_sub(now()).min(60),
+                ));
+                let state = a.state::<Mutex<Workspace>>();
+                let Ok(mut w) = state.lock() else { return };
+                if w.deadline != Some(deadline) {
+                    return;
+                }
+                if now() >= deadline {
+                    w.lock();
+                    let _ = a.emit_to("main", "expired", ());
+                    return;
+                }
+            });
+        }
+    }
     fn key(&self, p: &Path) -> String {
         use std::hash::BuildHasher;
         format!("{:016x}", self.keys.hash_one(p))
@@ -480,6 +545,7 @@ impl Workspace {
             .join("preferences-v1.json");
         use Request::*;
         match req {
+            Access | StartTrial | Activate { .. } => Err(license::LOCKED),
             Refresh => Ok(self.snapshot()),
             Propose { scope } => self.propose(scope),
             Accept { ticket, replace } => self.accept(&file, app, ticket, replace),

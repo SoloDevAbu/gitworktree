@@ -134,6 +134,7 @@ impl Workspace {
             .retain(|p| prefs.grants.get(p).is_some_and(|g| g.valid(p)));
         Self {
             prefs,
+            deadline: self.deadline,
             job: self.job.clone(),
             keys: self.keys.clone(),
             catalog: self.catalog.clone(),
@@ -229,6 +230,9 @@ impl Workspace {
                 {
                     let state = a.state::<Mutex<Workspace>>();
                     let Ok(mut s) = state.try_lock() else { return };
+                    if s.check_access().is_err() {
+                        return;
+                    }
                     for path in ev.paths {
                         if path.components().any(|c| {
                             matches!(
@@ -286,7 +290,11 @@ impl Workspace {
     pub(super) fn background(&mut self, app: &AppHandle, req: Request) -> R<Value> {
         let _permit = WORK.lock().map_err(|_| "Worker unavailable")?;
         let (job, stop) = self.job.clone().ok_or("Cancelled")?;
+        let deadline = self.deadline;
         let check = || {
+            if deadline.is_some_and(|v| now() >= v) {
+                return Err(license::LOCKED);
+            }
             if stop.load(Ordering::Relaxed) {
                 Err("Cancelled")
             } else {
