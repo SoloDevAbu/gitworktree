@@ -7,13 +7,14 @@ export const primary = [
   "Projects",
   "Time Machine",
   "Playground",
-  "Conflicts",
+  "Merge Studio",
   "Storage",
-  "Activity",
   "Settings",
 ] as const;
 export const views = [
   ...primary,
+  "Activity",
+  "Conflicts",
   "Changes",
   "Worktrees",
   "Branches",
@@ -52,7 +53,11 @@ export function Navigation({
   data: Inventory | undefined;
 }) {
   const current =
-    view === "Cleanup"
+    view === "Activity"
+      ? "Overview"
+      : view === "Conflicts"
+        ? "Merge Studio"
+        : view === "Cleanup"
           ? "Storage"
           : (primary.find((p) => p === view) ?? "Projects");
   return (

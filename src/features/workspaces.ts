@@ -114,6 +114,7 @@ export type AccessRequest =
   { op: "access" | "startTrial" } | { op: "activate"; key: string };
 type Request =
   | AccessRequest
+  | { op: "studio"; request: import("./git/MergeStudio").StudioRequest }
   | { op: "runner"; id: string; action: string; route: string }
   | { op: "versions" }
   | { op: "exportVersion" | "savedVersion"; key: string }

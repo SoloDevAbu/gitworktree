@@ -32,6 +32,7 @@ import {
 } from "@/features/navigation/Navigation";
 import { Overview, Timeline, agents } from "@/features/dashboard/Overview";
 import { latest, summarize } from "@/features/dashboard/metrics";
+import { MergeStudio } from "@/features/git/MergeStudio";
 import { Playground } from "@/features/Playground";
 import { TimeMachine, WorkspacePicker } from "@/features/TimeMachine";
 import { AccessGate, LicensePanel, Reminder } from "@/features/Access";
@@ -399,6 +400,33 @@ export function Workspace() {
                   active={active}
                   select={focus}
                 />
+              ) : view === "Merge Studio" ? (
+                <div className="panel">
+                  {group && row && id ? (
+                    <>
+                      <WorkspacePicker
+                        groups={groups}
+                        id={id}
+                        choose={(value) => {
+                          choose("");
+                          select(value);
+                        }}
+                      />
+                      <MergeStudio
+                        key={id}
+                        group={group}
+                        selected={row}
+                        editors={data.editors}
+                        refresh={() => start(true)}
+                        preview={(r) => focus(group, r, "Playground")}
+                        recover={() => focus(group, row, "Time Machine")}
+                        conflicts={() => navigate("Conflicts")}
+                      />
+                    </>
+                  ) : (
+                    <p>Choose an approved project first.</p>
+                  )}
+                </div>
               ) : view === "Playground" ? (
                 <div className="panel">
                   {group && row && id ? (
@@ -416,7 +444,7 @@ export function Workspace() {
                         group={group}
                         original={row}
                         editors={data.editors}
-                        keep={(r) => focus(group, r, "Conflicts")}
+                        keep={(r) => focus(group, r, "Merge Studio")}
                         create={() => form("New worktree")}
                         cleanup={() => open("Cleanup", group.key)}
                       />

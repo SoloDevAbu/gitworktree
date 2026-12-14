@@ -18,6 +18,12 @@ The local `pro-v1/versions-v1` store deduplicates SHA-256 content. Back up the w
 
 Create a branch from the selected commit in Playground. Approve a parent folder in Settings before choosing it for a new worktree. Local edits are excluded. Pick up to two alternatives. Install project dependencies yourself in each copy. Opening a preview runs the local Vite or Next.js entry point using Node from PATH. Check the executable, arguments and folder. Run only trusted projects. They have your account's access to files and the network. The external browser handles pages and redirects. Stop previews before cleaning up. **Run Node tests** requires a tracked `worktree.test.mjs` in the checkout root.
 
+## Rehearse and apply
+
+Choose **Keep this version** or open Merge Studio. Compare the destination and source, review the predicted conflict list and create a named draft. Only committed heads participate. The draft is a new linked checkout on `combined/<name>`. Resume it from Continue review even if the app closes. Reinspect after editing. Choose a side for supported text conflicts or resolve and stage in an editor. Unsupported histories and ambiguous conflicts need manual review.
+
+Save the combined commit, then approve the tracked Node check. Configure your Git author in the repository before committing. Apply requires a current passing check, matching heads and clean checkouts, including ignored files. The destination must have full recovery coverage. Apply saves a verified copy before a fast-forward. To undo in a separate folder, export the **Before apply** version. This preserves later work. Branches are retained and nothing is pushed.
+
 ## Run locally
 
 Install Git, Node 24, pnpm 10.29.3 and stable Rust with rustfmt and Clippy. Windows requires MSVC C++ Build Tools, the Windows SDK and WebView2. macOS requires Xcode Command Line Tools.

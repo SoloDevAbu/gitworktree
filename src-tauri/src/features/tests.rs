@@ -1,5 +1,149 @@
 use super::*;
 #[test]
+fn studio_conflict_choice_is_local_and_reviewed() {
+    use studio::Operation::*;
+    let (_tmp, mut w, p) = fixture();
+    let root = p.parent().unwrap();
+    git(&p, &["worktree", "add", "-b", "alternative", "../right"]).unwrap();
+    let q = root.join("right");
+    for (dir, text) in [(&p, "left"), (&q, "right")] {
+        fs::write(dir.join("one"), text).unwrap();
+        git(dir, &["commit", "-am", text]).unwrap();
+    }
+    git(
+        &p,
+        &["worktree", "add", "-b", "combined/conflict", "../draft"],
+    )
+    .unwrap();
+    let d = root.join("draft");
+    w.paths.insert("d".into(), d.clone());
+    studio::merge(
+        root,
+        &d,
+        &studio::Draft {
+            target: "main".into(),
+            source: "alternative".into(),
+            left: git(&p, &["rev-parse", "HEAD"]).unwrap(),
+            right: git(&q, &["rev-parse", "HEAD"]).unwrap(),
+            branch: "combined/conflict".into(),
+            result: None,
+        },
+    )
+    .unwrap();
+    let info = w
+        .studio(root, root, Inspect { id: "d".into() }, |_| Ok(()))
+        .unwrap();
+    assert_eq!(
+        info["conflicts"][0]["content"]["sides"],
+        json!(["base", "left", "right"])
+    );
+    let resolve = || Resolve {
+        id: "d".into(),
+        path: "one".into(),
+        side: "theirs".into(),
+        token: info["token"].as_str().unwrap().into(),
+    };
+    assert!(w
+        .studio(root, root, resolve(), |_| Err("Cancelled"))
+        .is_err());
+    w.studio(root, root, resolve(), |_| Ok(())).unwrap();
+    assert_eq!(fs::read(d.join("one")).unwrap(), b"right");
+    assert_eq!(fs::read(p.join("one")).unwrap(), b"left");
+    assert!(git(&d, &["ls-files", "-u"]).unwrap().is_empty());
+}
+#[test]
+fn studio_rehearsal_and_checked_fast_forward() {
+    use studio::Operation::*;
+    let (_temp, mut w, p) = fixture();
+    let root = p.parent().unwrap();
+    fs::write(
+        p.join("worktree.test.mjs"),
+        "import assert from 'node:assert';assert.ok(true)",
+    )
+    .unwrap();
+    git(&p, &["add", "worktree.test.mjs"]).unwrap();
+    git(&p, &["commit", "-m", "test"]).unwrap();
+    git(&p, &["worktree", "add", "-b", "design", "../design"]).unwrap();
+    let q = root.join("design");
+    fs::write(q.join("design"), "red").unwrap();
+    git(&q, &["add", "design"]).unwrap();
+    git(&q, &["commit", "-m", "red"]).unwrap();
+    git(&p, &["worktree", "add", "-b", "combined/demo", "../draft"]).unwrap();
+    let draft = root.join("draft");
+    for (id, path) in [("draft", &draft), ("main", &p), ("source", &q)] {
+        w.paths.insert(id.into(), path.clone());
+    }
+    let left = git(&p, &["rev-parse", "HEAD"]).unwrap();
+    let right = git(&q, &["rev-parse", "HEAD"]).unwrap();
+    studio::merge(
+        root,
+        &draft,
+        &studio::Draft {
+            target: "main".into(),
+            source: "design".into(),
+            left: left.clone(),
+            right,
+            branch: "combined/demo".into(),
+            result: None,
+        },
+    )
+    .unwrap();
+    let inspect = |w: &mut Workspace| {
+        w.studio(root, root, Inspect { id: "draft".into() }, |_| Ok(()))
+            .unwrap()["token"]
+            .as_str()
+            .unwrap()
+            .to_owned()
+    };
+    let token = inspect(&mut w);
+    w.studio(
+        root,
+        root,
+        Commit {
+            id: "draft".into(),
+            message: "Combine".into(),
+            token,
+        },
+        |_| Ok(()),
+    )
+    .unwrap();
+    let token = inspect(&mut w);
+    let apply = || Apply {
+        id: "draft".into(),
+        target: "main".into(),
+        source: "source".into(),
+        token: token.clone(),
+    };
+    assert!(w.studio(root, root, apply(), |_| Ok(())).is_err());
+    let test = draft.join("worktree.test.mjs");
+    let valid = fs::read(&test).unwrap();
+    fs::write(&test, "throw new Error('failed checkout')").unwrap();
+    assert_eq!(
+        w.run_with("draft", "test", "/", |_| Ok(())).unwrap()["status"],
+        "Failed"
+    );
+    fs::write(&test, valid).unwrap();
+    assert!(w.studio(root, root, apply(), |_| Ok(())).is_err());
+    assert_eq!(
+        w.run_with("draft", "test", "/", |_| Ok(())).unwrap()["status"],
+        "Passed"
+    );
+    assert!(w
+        .studio(root, root, apply(), |_| {
+            fs::write(p.join("late"), "stop").unwrap();
+            Ok(())
+        })
+        .is_err());
+    assert_eq!(git(&p, &["rev-parse", "HEAD"]).unwrap(), left);
+    fs::remove_file(p.join("late")).unwrap();
+    let recovery = w.studio(root, root, apply(), |_| Ok(())).unwrap();
+    let vault = versions::Vault::open(root).unwrap();
+    let save = vault.load(recovery.as_str().unwrap()).unwrap();
+    assert_eq!(save.snapshot.base, left);
+    assert!(!save.snapshot.files.contains_key("design"));
+    assert_eq!(fs::read(p.join("design")).unwrap(), b"red");
+}
+#[test]
 fn selective_recovery_preserves_git_and_survives_source_loss() {
     let (t, mut w, p) = fixture();
     w.paths.insert("repo".into(), p.clone());

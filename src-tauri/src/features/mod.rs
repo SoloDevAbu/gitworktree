@@ -4,6 +4,7 @@ mod inspection;
 mod license;
 mod locations;
 mod runner;
+mod studio;
 mod trash;
 mod versions;
 use locations::{Grant, Scope};
@@ -86,6 +87,9 @@ pub enum Request {
         id: String,
         action: String,
         route: String,
+    },
+    Studio {
+        request: studio::Operation,
     },
     Versions,
     ExportVersion {
@@ -672,6 +676,15 @@ impl Workspace {
                 Ok(Value::Null)
             }
             Runner { id, action, route } => self.runner(&id, &action, &route),
+            Studio { request } => self.studio(
+                &file,
+                &app.path()
+                    .app_local_data_dir()
+                    .map_err(|_| license::IO)?
+                    .join("pro-v1"),
+                request,
+                actions::approve,
+            ),
             Refresh => Ok(self.snapshot()),
             Propose { scope } => self.propose(scope),
             Accept { ticket, replace } => self.accept(&file, app, ticket, replace),

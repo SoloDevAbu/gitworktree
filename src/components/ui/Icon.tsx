@@ -35,6 +35,7 @@ import * as P from "pixelarticons/react";
 const icons = {
   "Time Machine": [RefreshCw, P.Reload],
   Playground: [Layers, P.Box],
+  "Merge Studio": [GitMerge, P.GitMerge],
   Projects: [Folder, P.Folder],
   Conflicts: [GitMerge, P.GitMerge],
   Changes: [Code, P.Code],
