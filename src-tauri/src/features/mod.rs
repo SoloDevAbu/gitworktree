@@ -554,7 +554,7 @@ impl Workspace {
         })
         .collect::<Vec<_>>();
         Some(
-            json!({"predictions":predictions,"remotes":remotes,"commits":commits,"baseOid":base_oid,"explicitBase":self.prefs.bases.contains_key(&common),"name":display_name(if common.ends_with(".git"){common.parent().unwrap_or(&common)}else{&common}),"key":pretty(&common),"rows":rows,"branches":branches,"base":base,"fetched":self.prefs.fetched.get(&common)}),
+            json!({"project":versions::identity(&common).ok(),"predictions":predictions,"remotes":remotes,"commits":commits,"baseOid":base_oid,"explicitBase":self.prefs.bases.contains_key(&common),"name":display_name(if common.ends_with(".git"){common.parent().unwrap_or(&common)}else{&common}),"key":pretty(&common),"rows":rows,"branches":branches,"base":base,"fetched":self.prefs.fetched.get(&common)}),
         )
     }
     fn load(&mut self, app: &AppHandle) -> R<()> {

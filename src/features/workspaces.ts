@@ -45,6 +45,7 @@ export interface Branch {
   base: number[] | null;
 }
 export interface Group {
+  project?: string | null;
   commits?: number;
   explicitBase?: boolean;
   baseOid?: string;

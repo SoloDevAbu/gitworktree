@@ -10,6 +10,9 @@ import {
 import { Repositories } from "@/features/repositories/Repositories";
 import { StorageUsage } from "@/features/storage/StorageUsage";
 import type { View } from "@/features/navigation/Navigation";
+import { useEffect, useState } from "react";
+import type { Version } from "../TimeMachine";
+import { call } from "../workspaces";
 import { ago, generatedBytes } from "./metrics";
 
 export const agents = [
@@ -62,6 +65,25 @@ export function Overview({
 }) {
   const { groups } = data,
     rows = groups.flatMap((g) => g.rows).filter((r) => r.state !== "Bare");
+  const [project, setProject] = useState("");
+  const active =
+    groups.find((g) => g.key === project) ??
+    groups.find((g) => g.rows.some((r) => r.id));
+  const [latest, setLatest] = useState<Version>();
+  useEffect(() => {
+    if (!active?.project) return;
+    let live = true;
+    void call<Version[]>({ op: "versions" })
+      .then((list) => {
+        if (live) setLatest(list.find((v) => v.project === active.project));
+      })
+      .catch(() => {
+        if (live) setLatest(undefined);
+      });
+    return () => {
+      live = false;
+    };
+  }, [active?.project]);
   const candidates = rows.filter(recommended).length;
   const total = scan
     ? Object.values(scan.trees).reduce((sum, t) => sum + t.size, scan.shared)
@@ -127,6 +149,47 @@ export function Overview({
   ];
   return (
     <div className="overview">
+      <div className="pro-actions tools">
+        {active && (
+          <>
+            <select
+              aria-label="Quick actions project"
+              value={active.key}
+              onChange={(e) => setProject(e.target.value)}
+            >
+              {groups
+                .filter((g) => g.rows.some((r) => r.id))
+                .map((g) => (
+                  <option key={g.key} value={g.key}>
+                    {g.name} · {g.rows.find((r) => r.id)?.branch}
+                  </option>
+                ))}
+            </select>
+            <button
+              className="primary"
+              onClick={() => open("Time Machine", active.key)}
+            >
+              <Icon name="Time Machine" size={16} /> Save version
+            </button>
+            {active.rows.some((r) => r.id && r.head) && (
+              <button onClick={() => open("Playground", active.key)}>
+                New experiment
+              </button>
+            )}
+            {active.rows.filter((r) => r.id && r.branch).length > 1 && (
+              <button onClick={() => open("Merge Studio", active.key)}>
+                Continue review
+              </button>
+            )}
+          </>
+        )}
+        <button onClick={() => open("Activity")}>Activity</button>
+        {active && latest && latest.project === active.project && (
+          <button onClick={() => open("Time Machine", active.key)}>
+            Latest save · {latest.label} · {date(latest.time)}
+          </button>
+        )}
+      </div>
       <div className="stats">
         {stats.map(([icon, label, value, v, filter]) => (
           <button

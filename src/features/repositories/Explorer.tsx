@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { call } from "../workspaces";
+import type { Version } from "../TimeMachine";
 import {
   ChevronRight,
   ChevronDown,
@@ -291,11 +293,28 @@ export function Topology({
   scan: Scan | undefined;
   select: Select;
 }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [zoom, scale] = useState(1),
+    [saves, setSaves] = useState<Version[]>([]);
+  useEffect(() => {
+    let live = true;
+    if (g.project)
+      void call<Version[]>({ op: "versions" })
+        .then((list) => {
+          if (live) setSaves(list.filter((v) => v.project === g.project));
+        })
+        .catch(() => {
+          if (live) setSaves([]);
+        });
+    return () => {
+      live = false;
+    };
+  }, [g.project]);
   const free = g.branches.filter(
     (b) => !g.rows.some((r) => r.branch === b.name),
   );
-  return (
-    <div className="topology">
+  const chart = (
+    <div className="topology" style={{ zoom }}>
       <b>
         <GitFork size={16} />
         {g.name} · {label(g.branches.length, "branch")}
@@ -305,6 +324,13 @@ export function Topology({
           <div key={r.path}>
             <button disabled={!r.id} onClick={() => select(g, r)}>
               <b>{r.name}</b>
+              <small>
+                {r.main
+                  ? "Main checkout"
+                  : r.branch.startsWith("combined/")
+                    ? "Combination"
+                    : "Linked checkout"}
+              </small>
               <code>
                 {r.branch || "Detached"} · {r.head.slice(0, 8)}
               </code>
@@ -313,6 +339,18 @@ export function Topology({
                 {scan?.trees[r.id] ? bytes(scan.trees[r.id]!.size) : "—"}
               </small>
             </button>
+            {saves
+              .filter((s) => s.project === g.project && s.base === r.head)
+              .map((s) => (
+                <button
+                  className="save-point"
+                  key={s.key}
+                  onClick={() => select(g, r, "Time Machine")}
+                >
+                  Local save · {s.label}
+                  <small>{date(s.time)}</small>
+                </button>
+              ))}
             {r.id &&
               overlaps(g, r)
                 .filter((o) => o.files.length)
@@ -329,9 +367,75 @@ export function Topology({
         ))}
       </div>
       <p>
+        {saves
+          .filter(
+            (s) =>
+              s.project === g.project && !g.rows.some((r) => s.base === r.head),
+          )
+          .map((s) => (
+            <button
+              className="save-point"
+              key={s.key}
+              onClick={() => select(g, undefined, "Time Machine")}
+            >
+              Local save · {s.label} · {s.base.slice(0, 8)}
+            </button>
+          ))}
+      </p>
+      <p>
         Branches without a checkout ·{" "}
         {free.map((b) => b.name).join(", ") || "None"}
       </p>
+    </div>
+  );
+  const controls = (
+    <div className="tools">
+      <button
+        aria-label="Zoom out"
+        onClick={() => scale(Math.max(0.5, zoom - 0.1))}
+      >
+        −
+      </button>
+      <button
+        onClick={(e) => {
+          const parent = e.currentTarget.parentElement?.parentElement;
+          const el = parent?.querySelector(".topology");
+          if (el)
+            scale(
+              Math.max(
+                0.3,
+                Math.min(1, (zoom * el.clientWidth) / el.scrollWidth),
+              ),
+            );
+        }}
+      >
+        Fit
+      </button>
+      <button onClick={() => scale(1)}>{Math.round(zoom * 100)}%</button>
+      <button
+        aria-label="Zoom in"
+        onClick={() => scale(Math.min(2, zoom + 0.1))}
+      >
+        +
+      </button>
+    </div>
+  );
+  return (
+    <div>
+      {controls}
+      <button onClick={() => dialog.current?.showModal()}>Expand graph</button>
+      {chart}
+      <dialog
+        className="expanded-graph"
+        ref={dialog}
+        aria-label="Expanded project graph"
+      >
+        <button onClick={() => dialog.current?.close()}>
+          Return to selection
+        </button>
+        {controls}
+        {chart}
+      </dialog>
     </div>
   );
 }
