@@ -39,7 +39,20 @@ impl Default for Backgrounds {
 
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
+enum FontSize {
+    Small,
+    #[default]
+    Normal,
+    Large,
+    #[serde(rename = "Extra large")]
+    ExtraLarge,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct Appearance {
+    #[serde(default, rename = "fontSize")]
+    font_size: FontSize,
     theme: Theme,
     backgrounds: Backgrounds,
 }
@@ -127,8 +140,16 @@ mod tests {
         let mut w = Workspace::default();
         let mut next = Appearance {
             theme: Theme::JapanPixel,
+            font_size: FontSize::Large,
             ..Default::default()
         };
+        let mut legacy = json!(next);
+        legacy.as_object_mut().unwrap().remove("fontSize");
+        let old: Appearance = serde_json::from_value(legacy.clone()).unwrap();
+        assert_eq!(old.font_size, FontSize::Normal);
+        assert_eq!(old.theme, Theme::JapanPixel);
+        legacy["fontSize"] = json!("huge");
+        assert!(serde_json::from_value::<Appearance>(legacy).is_err());
         next.backgrounds.japan_pixel.sidebar = "off".into();
         next.backgrounds.midnight_dunes.main = "off".into();
         w.save_appearance(&path, next.clone()).unwrap();

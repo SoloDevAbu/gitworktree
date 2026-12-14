@@ -61,21 +61,13 @@ export function Overview({
   scanStorage: () => void;
 }) {
   const { groups } = data,
-    rows = groups.flatMap((g) => g.rows);
+    rows = groups.flatMap((g) => g.rows).filter((r) => r.state !== "Bare");
   const candidates = rows.filter(recommended).length;
   const total = scan
     ? Object.values(scan.trees).reduce((sum, t) => sum + t.size, scan.shared)
     : undefined;
   const generated = scan
-    ? rows.reduce(
-        (sum, r) =>
-          sum +
-          (scan.trees[r.id]?.children?.reduce(
-            (n, t) => n + generatedBytes(t),
-            0,
-          ) ?? 0),
-        0,
-      )
+    ? rows.reduce((sum, r) => sum + generatedBytes(scan.trees[r.id]), 0)
     : undefined;
   const stats: [IconName, string, number | string, View, string?][] = [
     ["layers", "Repositories", groups.length, "Repositories"],
@@ -83,7 +75,9 @@ export function Overview({
     [
       "code",
       "With Changes",
-      rows.filter((r) => r.files?.length).length,
+      rows.some((r) => r.state === "Refreshing")
+        ? "—"
+        : rows.filter((r) => r.files?.length).length,
       "Worktrees",
       "Modified",
     ],

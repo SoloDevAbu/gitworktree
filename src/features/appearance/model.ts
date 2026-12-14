@@ -25,11 +25,14 @@ export const styles = {
 };
 export type ThemeId = keyof typeof styles;
 export const Theme = createContext<ThemeId>("midnight-dunes");
+export const fontSizes = ["Small", "Normal", "Large", "Extra large"] as const;
 export interface AppearancePreferences {
+  fontSize: (typeof fontSizes)[number];
   theme: ThemeId;
   backgrounds: Record<ThemeId, { main: string; sidebar: string }>;
 }
 export const defaults: AppearancePreferences = {
+  fontSize: "Normal",
   theme: "midnight-dunes",
   backgrounds: {
     "midnight-dunes": { main: "off", sidebar: "off" },

@@ -71,7 +71,9 @@ export function Repositories({
                     </small>
                   </span>
                 </span>
-                <span className="count">{g.rows.length}</span>
+                <span className="count">
+                  {g.rows.filter((r) => r.state !== "Bare").length}
+                </span>
                 <Badge tone={changes ? "dirty" : unknown ? "" : "clean"}>
                   {changes
                     ? changes +

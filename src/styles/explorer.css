@@ -25,7 +25,7 @@
   padding-block: 14px;
 }
 .shell h1 {
-  font-size: 24px;
+  font-size: calc(24px * var(--text-scale));
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -34,7 +34,7 @@
   min-width: 0;
 }
 .shell .intro p {
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
   margin: 5px 0 0;
 }
 .shell .header-actions {
@@ -113,10 +113,10 @@
   display: flex;
   align-items: baseline;
   gap: 6px;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
 }
 .totals strong {
-  font-size: 19px;
+  font-size: calc(19px * var(--text-scale));
   font-variant-numeric: tabular-nums;
   color: var(--fg);
 }
@@ -139,13 +139,13 @@
   gap: 12px;
   min-height: 64px;
   padding: 0 14px;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
   text-align: left;
   border-top: 1px solid var(--line);
 }
 .catalog .columns {
   min-height: 36px;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale));
   color: var(--muted);
   border: 0;
   background: var(--wash);
@@ -184,7 +184,7 @@
 .project-line small {
   color: var(--muted);
   margin-top: 4px;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale));
 }
 .project-line > :last-child {
   justify-content: end;
@@ -197,7 +197,7 @@
   min-width: 0;
 }
 .project-name b {
-  font-size: 15px;
+  font-size: calc(15px * var(--text-scale));
 }
 .project-line:not(.columns):hover,
 .shell .child:hover {
@@ -302,7 +302,7 @@
   display: grid;
   gap: 6px;
   overflow-wrap: anywhere;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
 }
 .side,
 .conflict-group,
@@ -316,7 +316,7 @@
 }
 .patch summary {
   color: var(--ink);
-  font: 13px var(--mono);
+  font: calc(13px * var(--text-scale)) var(--mono);
   padding: 10px;
   cursor: pointer;
   overflow-wrap: anywhere;
@@ -324,7 +324,7 @@
 .patch pre,
 .revision pre {
   white-space: pre-wrap;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale));
   overflow-wrap: anywhere;
   padding: 10px;
   background: var(--bg);

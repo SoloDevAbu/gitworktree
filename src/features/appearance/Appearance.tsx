@@ -1,5 +1,6 @@
 import {
   defaults,
+  fontSizes,
   styles,
   type ThemeId,
   type AppearancePreferences,
@@ -19,7 +20,7 @@ export function Appearance({
 }) {
   const { theme, backgrounds } = value;
   function change(art: (typeof backgrounds)[ThemeId]) {
-    apply({ theme, backgrounds: { ...backgrounds, [theme]: art } });
+    apply({ ...value, backgrounds: { ...backgrounds, [theme]: art } });
   }
   return (
     <fieldset disabled={saving} className="appearance">
@@ -60,6 +61,20 @@ export function Appearance({
         ))}
       </div>
       <div className="tools">
+        <label>
+          Font size
+          <select
+            value={value.fontSize}
+            onChange={(e) => {
+              const fontSize = fontSizes[e.target.selectedIndex];
+              if (fontSize) apply({ ...value, fontSize });
+            }}
+          >
+            {fontSizes.map((size) => (
+              <option key={size}>{size}</option>
+            ))}
+          </select>
+        </label>
         {(["main", "sidebar"] as const).map((slot) => (
           <label key={slot}>
             {slot === "main" ? "Main artwork" : "Sidebar artwork"}

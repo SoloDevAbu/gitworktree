@@ -3,6 +3,7 @@ import { version } from "../../../package.json";
 import { useState } from "react";
 import type { Inventory } from "@/features/workspaces";
 export const primary = [
+  "Overview",
   "Projects",
   "Conflicts",
   "Storage",
@@ -17,11 +18,11 @@ export const views = [
   "Git graph",
   "Cleanup",
   "Stashes",
-  "Overview",
   "Repositories",
 ] as const;
 export type View = (typeof views)[number];
 export const descriptions: Record<View, string> = {
+  "Merge Studio": "Review changes and combine them in a separate draft.",
   Projects: "Repositories and their local worktrees.",
   Changes: "Staged, unstaged and untracked files.",
   Conflicts: "Unresolved merges, predictions and shared paths.",
@@ -48,8 +49,8 @@ export function Navigation({
 }) {
   const current =
     view === "Cleanup"
-      ? "Storage"
-      : (primary.find((p) => p === view) ?? "Projects");
+          ? "Storage"
+          : (primary.find((p) => p === view) ?? "Projects");
   return (
     <aside>
       <div className="brand">
@@ -139,9 +140,7 @@ export function CommandSearch({
           });
       if (results.length >= 60) break;
     }
-  const destinations = views.filter(
-    (v) => v !== "Overview" && v !== "Repositories" && matches(v),
-  );
+  const destinations = views.filter((v) => v !== "Repositories" && matches(v));
   return (
     <div className="commands">
       <h2>Search and commands</h2>

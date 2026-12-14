@@ -66,11 +66,20 @@ const scan: Scan = {
   errors: 0,
   shared: 128,
   count: 3,
-  trees: { one: { size: 512, name: "repo" }, git: { name: ".git", size: 384 } },
+  trees: {
+    one: {
+      size: 512,
+      name: "repo",
+      categories: [{ name: "Source & assets", size: 512 }],
+    },
+    git: { name: ".git", size: 384 },
+  },
 };
 
 it("reconciles storage without double counting links or nested builds", () => {
-  expect(breakdown(scan, [group]).map((t) => t.size)).toEqual([512, 384, 128]);
+  expect(breakdown(scan, [group]).map((t) => t.size)).toEqual([
+    512, 0, 0, 384, 128,
+  ]);
   expect(summarize(group, scan)).toMatchObject({
     changes: 1,
     unknown: false,
@@ -121,17 +130,17 @@ it("distinguishes zero, partial and unscanned storage", () => {
   ui.rerender(
     <StorageUsage groups={[group]} scan={{ ...scan, trees: {}, shared: 0 }} />,
   );
-  expect(ui.getAllByText("0%")).toHaveLength(3);
+  expect(ui.getAllByText("0%")).toHaveLength(5);
   expect(ui.container.querySelector(".donut svg")).toBeNull();
   ui.rerender(<StorageUsage groups={[group]} scan={{ ...scan, errors: 2 }} />);
-  expect(ui.getByText("Partial scan · 2 unreadable")).toBeTruthy();
-  expect(ui.container.querySelectorAll(".donut circle")).toHaveLength(3);
+  expect(ui.getByText(/Partial scan · 2 unreadable/)).toBeTruthy();
+  expect(ui.container.querySelectorAll(".donut circle")).toHaveLength(5);
   expect(ui.getByText("50%")).toBeTruthy();
 });
 it("keeps scanned data, independently changes each artwork slot and restores the saved style after remount", async () => {
   const ops = setup();
   const ui = render(<App />);
-  await ui.findByText("1.0 KB");
+  await ui.findAllByText("1.0 KB");
   const nav = within(ui.getByRole("navigation"));
   fireEvent.click(nav.getByText("Settings"));
   ops.length = 0;
@@ -147,6 +156,7 @@ it("keeps scanned data, independently changes each artwork slot and restores the
       expect(ui.getByRole("group").hasAttribute("disabled")).toBe(false),
     );
   };
+  await change("Font size", "Large");
   for (const name of ["aurora", "cosmos", "canyon"])
     await change("Main artwork", name);
   await style("Japan Pixel");
@@ -161,7 +171,7 @@ it("keeps scanned data, independently changes each artwork slot and restores the
   expect(shell.getAttribute("data-main")).toBe("sakura");
   expect(shell.getAttribute("data-sidebar")).toBe("off");
   fireEvent.click(nav.getByText("Projects"));
-  expect(ops).toEqual(Array(10).fill("setAppearance"));
+  expect(ops).toEqual(Array(11).fill("setAppearance"));
   expect(ui.getAllByText("1.0 KB").length).toBeGreaterThan(0);
   fireEvent.click(ui.getByRole("button", { name: "Expand 東京 app" }));
   fireEvent.click(ui.getByText("source"));
@@ -173,7 +183,10 @@ it("keeps scanned data, independently changes each artwork slot and restores the
   expect(ui.getByText("1.0 KB")).toBeTruthy();
   ui.unmount();
   const restart = render(<App />);
-  await restart.findByText("1.0 KB");
+  await restart.findAllByText("1.0 KB");
+  expect(
+    restart.container.querySelector(".shell")?.getAttribute("data-font"),
+  ).toBe("Large");
   expect(
     restart.container.querySelector(".shell")?.getAttribute("data-sidebar"),
   ).toBe("off");
@@ -181,7 +194,7 @@ it("keeps scanned data, independently changes each artwork slot and restores the
 it("rolls back an unsuccessful appearance write without refreshing", async () => {
   const ops = setup();
   const ui = render(<App />);
-  await ui.findByText("1.0 KB");
+  await ui.findAllByText("1.0 KB");
   fireEvent.click(ui.getByText("Settings"));
   vi.mocked(invoke).mockRejectedValueOnce(new Error("disk full"));
   fireEvent.click(ui.getByText("Japan Pixel"));
@@ -194,7 +207,18 @@ it("rolls back an unsuccessful appearance write without refreshing", async () =>
 it("keeps agent, repository and review navigation connected to inventory", async () => {
   setup();
   const ui = render(<App />);
-  await ui.findByText("1.0 KB");
+  await ui.findAllByText("1.0 KB");
+  const home = within(ui.getByRole("navigation")).getByText("Overview");
+  expect(home.closest("button")?.getAttribute("aria-current")).toBe("page");
+  for (const [text, field, value] of [
+    ["Review Candidates", "Filter", "Review candidates"],
+    ["With Changes", "Filter", "Modified"],
+    ["Codex", "Agent", "Codex"],
+  ] as const) {
+    fireEvent.click(ui.getByText(text));
+    expect((ui.getByLabelText(field) as HTMLSelectElement).value).toBe(value);
+    fireEvent.click(home);
+  }
   fireEvent.click(ui.getByText("東京 app"));
   expect((ui.getByLabelText("Repository") as HTMLSelectElement).value).toBe(
     "git",
@@ -252,7 +276,7 @@ it("requires review before starting discovery and automatically measures validat
   await ui.findByText("Trusted projects");
   expect(ops).toEqual([]);
   fireEvent.click(ui.getByText("Allow and scan"));
-  await ui.findByText("1.0 KB");
+  await ui.findAllByText("1.0 KB");
   expect(ops).toEqual(["accept", "refresh", "index", "scan"]);
 });
 

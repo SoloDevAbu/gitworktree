@@ -24,19 +24,42 @@ export function summarize(group: Group, scan: Scan | undefined) {
 }
 export function breakdown(scan: Scan, groups: Group[]) {
   const metadata = new Set(groups.map((g) => g.key));
-  let files = 0,
-    git = 0;
-  for (const [key, t] of Object.entries(scan.trees)) {
-    if (metadata.has(key)) git += t.size;
-    else files += t.size;
-  }
-  return [
-    { label: "Workspace files", size: files },
-    { label: "Git data", size: git },
-    { label: "Shared links", size: scan.shared },
+  const labels = [
+    "Source & assets",
+    "Dependencies",
+    "Build outputs",
+    "Git data",
+    "Other",
   ];
+  const sizes = [0, 0, 0, 0, scan.shared];
+  for (const [key, tree] of Object.entries(scan.trees)) {
+    if (metadata.has(key)) {
+      sizes[3]! += tree.size;
+      continue;
+    }
+    let remaining = tree.size;
+    for (const part of tree.categories ?? []) {
+      const i = labels.indexOf(part.name);
+      if (i >= 0 && i < 3) {
+        sizes[i]! += part.size;
+        remaining -= part.size;
+      }
+    }
+    sizes[4]! += remaining;
+  }
+  return labels.map((label, i) => ({ label, size: sizes[i]! }));
 }
-export function generatedBytes(tree: Tree): number {
+export function generatedBytes(tree: Tree | undefined): number {
+  if (!tree) return 0;
+  if (tree.categories)
+    return tree.categories.reduce(
+      (total, t) =>
+        total +
+        (["Dependencies", "Build outputs", "Caches"].includes(t.name)
+          ? t.size
+          : 0),
+      0,
+    );
   if (
     tree.children &&
     /^(node_modules|dist|target|\.next|\.cache)$/.test(tree.name)

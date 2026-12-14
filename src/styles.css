@@ -13,7 +13,17 @@ body {
   margin: 0;
   background: #10121f;
 }
+.shell[data-font="Small"] {
+  --text-scale: calc(13 / 14);
+}
+.shell[data-font="Large"] {
+  --text-scale: calc(15 / 14);
+}
+.shell[data-font="Extra large"] {
+  --text-scale: calc(16 / 14);
+}
 .shell {
+  --text-scale: 1;
   --side-width: clamp(204px, 15.8vw, 258px);
   --pad: clamp(12px, 1vw, 18px);
   --gap: clamp(14px, 1.35vw, 24px);
@@ -25,7 +35,7 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font);
-  font-size: clamp(14px, 1vw, 16px);
+  font-size: calc(clamp(14px, 1vw, 16px) * var(--text-scale));
   accent-color: var(--accent);
 }
 .icon {
@@ -88,7 +98,7 @@ option {
   background: var(--surface);
 }
 kbd {
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale));
   white-space: nowrap;
   border-color: var(--line);
   padding: 3px 6px;
@@ -104,12 +114,12 @@ legend {
   line-height: 1.22;
 }
 h1 {
-  font-size: clamp(28px, 2.35vw, 40px);
+  font-size: calc(clamp(28px, 2.35vw, 40px) * var(--text-scale));
   letter-spacing: -0.025em;
 }
 h2,
 legend {
-  font-size: clamp(19px, 1.4vw, 24px);
+  font-size: calc(clamp(19px, 1.4vw, 24px) * var(--text-scale));
   letter-spacing: -0.025em;
 }
 h3 {
@@ -166,7 +176,7 @@ aside {
   place-items: center;
 }
 .brand strong {
-  font-size: clamp(19px, 1.45vw, 25px);
+  font-size: calc(clamp(19px, 1.45vw, 25px) * var(--text-scale));
   letter-spacing: -0.04em;
 }
 .brand small {
@@ -174,7 +184,7 @@ aside {
   padding: 2px 6px;
   border-radius: 8px;
   background: var(--wash);
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale));
 }
 nav {
   display: grid;
@@ -187,7 +197,7 @@ nav button {
   min-height: clamp(38px, 4.8vh, 50px);
   border-color: transparent;
   background: none;
-  font-size: 1.08em;
+  font-size: calc(14px * var(--text-scale));
 }
 nav button:last-child {
   margin-top: 26px;
@@ -340,7 +350,7 @@ article {
 }
 footer {
   padding: 4px var(--gutter) 8px;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale));
   color: var(--muted);
 }
 footer button {
@@ -537,7 +547,7 @@ summary small {
 }
 .map {
   width: 100%;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale));
 }
 .map g {
   cursor: pointer;
@@ -706,7 +716,7 @@ dialog pre {
     height: 36px;
   }
   .intro p {
-    font-size: 14px;
+    font-size: calc(14px * var(--text-scale));
   }
   .header-actions button {
     padding-inline: 11px;
@@ -825,4 +835,41 @@ dialog pre {
   [data-sidebar="pagoda"] .sidebar-art {
     margin-bottom: 0;
   }
+}
+
+.shell[data-view="Overview"] h1 {
+  font-size: calc(clamp(26px, 2.35vw, 38px) * var(--text-scale));
+}
+.shell[data-theme="japan-pixel"]:not([data-main="off"]) header {
+  --sky: clamp(58px, 5.7vw, 92px);
+  min-height: calc(var(--sky) + clamp(40px, 3.2vw, 50px) + 20px);
+  padding-bottom: 14px;
+}
+.shell[data-theme="japan-pixel"]:not([data-main="off"]) header:before {
+  height: var(--sky);
+  background-size: contain;
+  background-position: right top;
+}
+@media (max-height: 670px) {
+  .shell[data-theme="japan-pixel"]:not([data-main="off"]) header {
+    --sky: 40px;
+  }
+}
+@media (max-width: 1399px) {
+  .brand small {
+    display: none;
+  }
+  .git-state {
+    margin-inline: 0;
+    gap: 7px;
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 1099px) {
+  .git-state .icon {
+    display: none;
+  }
+}
+footer {
+  flex-wrap: wrap;
 }

@@ -6,7 +6,7 @@ import { Card, PanelTitle } from "@/components/ui/panel";
 
 // Build one path per color on an integer grid. The outline occupies one cell.
 function pixelRing(fractions: number[]) {
-  const paths = ["", "", "", ""];
+  const paths = Array<string>(fractions.length + 1).fill("");
   for (let y = 0; y < 96; y++)
     for (let x = 0; x < 96; x++) {
       const dx = x - 47.5,
@@ -14,14 +14,17 @@ function pixelRing(fractions: number[]) {
         r = Math.hypot(dx, dy);
       if (r < 31 || r > 48) continue;
       const a = (Math.atan2(dx, -dy) / (2 * Math.PI) + 1) % 1;
-      const i = r < 32 || r > 47 ? 3 : fractions.findIndex((end) => a < end);
+      const i =
+        r < 32 || r > 47
+          ? fractions.length
+          : fractions.findIndex((end) => a < end);
       if (i >= 0) paths[i] += "M" + x + " " + y + "h1v1h-1Z";
     }
   return paths.map((d, i) => (
     <path
       key={i}
       d={d}
-      fill={i === 3 ? "currentColor" : "var(--chart" + i + ")"}
+      fill={i === fractions.length ? "currentColor" : "var(--chart" + i + ")"}
     />
   ));
 }
@@ -99,6 +102,7 @@ export function StorageUsage({
               </div>
             ))}
             <small>
+              Other includes caches and shared links. <br />{" "}
               {scan.errors
                 ? "Partial scan · " + scan.errors + " unreadable"
                 : "Last scan · " + bytes(total) + " total"}

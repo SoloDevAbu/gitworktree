@@ -23,13 +23,15 @@ const options: [Scope, string, string][] = [
   ],
 ];
 export function Locations({
+  initialScope = "home",
   first,
   onSave,
 }: {
+  initialScope?: Scope;
   first: boolean;
   onSave: (ticket: string, replace: boolean) => void;
 }) {
-  const [choice, set] = useState<Scope>("home"),
+  const [choice, set] = useState<Scope>(initialScope),
     [preview, show] = useState<Proposal>(),
     [busy, wait] = useState(false),
     [error, fail] = useState(""),

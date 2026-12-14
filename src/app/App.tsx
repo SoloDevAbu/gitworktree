@@ -30,7 +30,7 @@ import {
   shortcut,
   type View,
 } from "@/features/navigation/Navigation";
-import { Timeline, agents } from "@/features/dashboard/Overview";
+import { Overview, Timeline, agents } from "@/features/dashboard/Overview";
 import { latest, summarize } from "@/features/dashboard/metrics";
 export function App() {
   const { saved, saving, apply, issue } = useAppearance();
@@ -39,7 +39,7 @@ export function App() {
   const [branchQuery, filterBranch] = useState("");
   const section = useRef<HTMLElement>(null);
   const beforeSettings = useRef<View>("Projects");
-  const [view, go] = useState<View>("Projects"),
+  const [view, go] = useState<View>("Overview"),
     [repo, choose] = useState(""),
     [active, select] = useState(""),
     [query, search] = useState(""),
@@ -89,7 +89,7 @@ export function App() {
         choose("");
         select("");
         close();
-        go("Projects");
+        go("Overview");
         await start(true, undefined, false, true);
       } else if (req.op !== "act" || req.kind !== "open") {
         await start(false, id);
@@ -184,6 +184,7 @@ export function App() {
   };
   function navigate(v: View) {
     if (
+      v === "Overview" ||
       v === "Projects" ||
       v === "Conflicts" ||
       v === "Activity" ||
@@ -206,8 +207,11 @@ export function App() {
 
     if (section.current) section.current.scrollTop = 0;
   }
-  function open(v: View, key = "") {
-    navigate(v);
+  function open(v: View, key = "", statusFilter = "All", agentFilter = "All") {
+    navigate(v === "Repositories" ? "Projects" : v);
+    setGraph(false);
+    limit(statusFilter);
+    setAgent(agentFilter);
     choose(key);
     select("");
   }
@@ -223,9 +227,16 @@ export function App() {
     }
     open("Worktrees", g.key);
   }
+  const dashboard = view === "Overview";
   const add = (
-    <button className="primary" onClick={() => navigate("Settings")}>
-      <Icon name="plus" size={16} /> Locations
+    <button
+      className="primary"
+      onClick={() =>
+        dashboard ? form("Add Repository") : navigate("Settings")
+      }
+    >
+      <Icon name="plus" size={16} />{" "}
+      {dashboard ? "Add Repository" : "Locations"}
     </button>
   );
   const tabs: View[] =
@@ -259,6 +270,8 @@ export function App() {
     <Theme.Provider value={saved.theme}>
       <div
         className="shell"
+        data-view={view}
+        data-font={saved.fontSize}
         data-theme={saved.theme}
         data-main={art.main}
         data-sidebar={art.sidebar}
@@ -352,8 +365,18 @@ export function App() {
                     ? "Unable to open the workspace. Retry with Refresh."
                     : "Opening local workspace…"}
                 </p>
-              ) : view === "Projects" && !data.roots.length ? (
+              ) : (dashboard || view === "Projects") && !data.roots.length ? (
                 <div className="panel setup">{locations}</div>
+              ) : dashboard && groups.length ? (
+                <Overview
+                  data={data}
+                  scan={scan}
+                  now={observedAt}
+                  busy={progress ? "Scanning" : busy}
+                  recommended={recommended}
+                  open={open}
+                  scanStorage={() => void start(false, undefined, true)}
+                />
               ) : view === "Projects" && groups.length ? (
                 <Explorer
                   groups={groups}
@@ -396,7 +419,8 @@ export function App() {
                   <h3>Trusted locations</h3>
                   <p>
                     Only approve folders containing repositories you trust.
-                    Removing a location stops discovery and leaves files intact.
+                    Removing a location stops discovery. Local saves stay in
+                    Time Machine for export or reviewed removal.
                   </p>
                   {data.roots.map((p, index) => (
                     <div className="line" key={p}>
@@ -1034,46 +1058,56 @@ export function App() {
             />
           )}
           {text && <pre>{text}</pre>}
-          {mode && (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                const f = new FormData(e.currentTarget);
-                const v = String(f.get("name"));
-                if (mode === "New worktree")
-                  act(
-                    f.get("existing") ? "tree" : "newTree",
-                    v,
-                    String(f.get("base")),
-                  );
-                else if (mode === "New branch") act("create", v);
-                else act("rename", mode.slice(7), v);
-                close();
-              }}
-            >
-              <h2>{mode}</h2>
-              <p>{row?.path}</p>
-              <input name="name" placeholder="Branch name" required />
-              {mode === "New worktree" && (
-                <>
-                  <label>
-                    <input type="checkbox" name="existing" /> Use existing
-                    branch
-                  </label>
-                  <label>
-                    New branch starts from
-                    <select name="base">
-                      {group?.branches.map((b) => (
-                        <option key={b.name} value={b.oid}>
-                          {b.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                </>
-              )}
-              <button className="primary">Continue</button>
-            </form>
+          {mode === "Add Repository" ? (
+            <Locations
+              initialScope="folders"
+              first={!data?.roots.length}
+              onSave={(ticket, replace) =>
+                change({ op: "accept", ticket, replace })
+              }
+            />
+          ) : (
+            mode && (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const f = new FormData(e.currentTarget);
+                  const v = String(f.get("name"));
+                  if (mode === "New worktree")
+                    act(
+                      f.get("existing") ? "tree" : "newTree",
+                      v,
+                      String(f.get("base")),
+                    );
+                  else if (mode === "New branch") act("create", v);
+                  else act("rename", mode.slice(7), v);
+                  close();
+                }}
+              >
+                <h2>{mode}</h2>
+                <p>{row?.path}</p>
+                <input name="name" placeholder="Branch name" required />
+                {mode === "New worktree" && (
+                  <>
+                    <label>
+                      <input type="checkbox" name="existing" /> Use existing
+                      branch
+                    </label>
+                    <label>
+                      New branch starts from
+                      <select name="base">
+                        {group?.branches.map((b) => (
+                          <option key={b.name} value={b.oid}>
+                            {b.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </>
+                )}
+                <button className="primary">Continue</button>
+              </form>
+            )
           )}
           {review && (
             <>

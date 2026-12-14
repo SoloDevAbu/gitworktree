@@ -61,7 +61,7 @@
 }
 [data-theme="japan-pixel"].shell {
   font-weight: 500;
-  font-size: clamp(15px, 1.1vw, 17px);
+  font-size: calc(clamp(15px, 1.1vw, 17px) * var(--text-scale));
 }
 [data-theme="japan-pixel"]
   :is(
@@ -82,7 +82,7 @@
   letter-spacing: 0.01em;
 }
 [data-theme="japan-pixel"] :is(.path, .row, code, pre, .line) {
-  font-size: 14px;
+  font-size: calc(14px * var(--text-scale));
 }
 [data-theme="japan-pixel"] .icon {
   shape-rendering: crispEdges;
@@ -261,7 +261,7 @@
     0 0 3px var(--bg);
 }
 [data-theme="japan-pixel"] .intro p {
-  font-size: clamp(14px, 1.04vw, 17px);
+  font-size: calc(clamp(14px, 1.04vw, 17px) * var(--text-scale));
 }
 [data-theme="japan-pixel"] .overview {
   --top: clamp(260px, 18vw, 310px);
@@ -283,19 +283,19 @@
   padding: 10px;
   min-height: clamp(74px, 5.5vw, 94px);
   gap: 8px;
-  font-size: clamp(13px, 1vw, 16px);
+  font-size: calc(clamp(13px, 1vw, 16px) * var(--text-scale));
 }
 [data-theme="japan-pixel"] .stats strong {
-  font-size: clamp(18px, 1.8vw, 29px);
+  font-size: calc(clamp(18px, 1.8vw, 29px) * var(--text-scale));
 }
 [data-theme="japan-pixel"] .agent-grid button {
   padding-block: 9px;
 }
 [data-theme="japan-pixel"] .git-state {
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
 }
 [data-theme="japan-pixel"] .panel-title h2 {
-  font-size: clamp(19px, 1.55vw, 26px);
+  font-size: calc(clamp(19px, 1.55vw, 26px) * var(--text-scale));
 }
 [data-theme="japan-pixel"] .brand > span {
   flex-shrink: 0;
@@ -305,11 +305,11 @@
   padding-inline: 0;
 }
 [data-theme="japan-pixel"] .brand strong {
-  font-size: 20px;
+  font-size: calc(20px * var(--text-scale));
 }
 @media (min-width: 1100px) and (max-width: 1230px) {
   [data-theme="japan-pixel"] .suggestions .panel-title h2 {
-    font-size: 17px;
+    font-size: calc(17px * var(--text-scale));
   }
 }
 @media (max-width: 1399px) {
@@ -317,7 +317,7 @@
     display: none;
   }
   [data-theme="japan-pixel"] .stats strong {
-    font-size: 17px;
+    font-size: calc(17px * var(--text-scale));
   }
   [data-theme="japan-pixel"] .overview .panel-title {
     margin-bottom: 5px;

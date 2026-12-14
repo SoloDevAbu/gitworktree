@@ -35,7 +35,7 @@
 }
 .stats strong {
   display: block;
-  font-size: clamp(19px, 1.7vw, 28px);
+  font-size: calc(clamp(19px, 1.7vw, 28px) * var(--text-scale));
   letter-spacing: -0.03em;
   margin-bottom: 3px;
 }
@@ -153,22 +153,22 @@
 @container (max-width:590px) {
   .repo-grid {
     grid-template-columns: minmax(0, 1fr) 68px 86px 70px 73px;
-    font-size: 13px;
+    font-size: calc(13px * var(--text-scale));
     gap: 3px;
   }
   .repo-grid.headings {
-    font-size: 12px;
+    font-size: calc(12px * var(--text-scale));
   }
   .project {
     gap: 7px;
   }
   .repo-grid .badge {
     padding: 3px 5px;
-    font-size: 12px;
+    font-size: calc(12px * var(--text-scale));
     gap: 3px;
   }
   .repo-grid .path {
-    font-size: 12px;
+    font-size: calc(12px * var(--text-scale));
   }
 }
 @container (max-width:465px) {
@@ -213,10 +213,10 @@
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  font-size: clamp(13px, 3cqw, 16px);
+  font-size: calc(clamp(13px, 3cqw, 16px) * var(--text-scale));
 }
 .donut strong {
-  font-size: clamp(13px, 4cqw, 22px);
+  font-size: calc(clamp(13px, 4cqw, 22px) * var(--text-scale));
   line-height: 1.6;
 }
 .empty-ring {
@@ -227,7 +227,7 @@
 }
 .legend {
   display: grid;
-  gap: 16px;
+  gap: 10px;
   font-size: 0.94em;
 }
 .legend > div {
@@ -255,6 +255,12 @@
 .c1 {
   background: var(--chart1);
 }
+.c3 {
+  background: var(--chart3);
+}
+.c4 {
+  background: var(--chart4);
+}
 .c2 {
   background: var(--chart2);
 }
@@ -262,7 +268,7 @@
   .usage {
     gap: 3%;
     grid-template-columns: 37% 1fr;
-    font-size: 13px;
+    font-size: calc(13px * var(--text-scale));
   }
   .legend > div {
     grid-template-columns: auto 1fr auto;
@@ -401,21 +407,21 @@ progress::-webkit-progress-value {
   .agent-grid button {
     padding: 10px 6px;
     gap: 8px 5px;
-    font-size: 13px;
+    font-size: calc(13px * var(--text-scale));
   }
   .agent-grid .icon {
     width: 21px;
   }
   .agent-grid small {
-    font-size: 12px;
+    font-size: calc(12px * var(--text-scale));
   }
   .stats button {
-    font-size: 13px;
+    font-size: calc(13px * var(--text-scale));
     padding: 10px;
     gap: 7px;
   }
   .stats button strong {
-    font-size: 19px;
+    font-size: calc(19px * var(--text-scale));
   }
   .panel-title {
     gap: 8px;
@@ -435,10 +441,10 @@ progress::-webkit-progress-value {
     width: 18px;
   }
   .agent-grid button {
-    font-size: 12px;
+    font-size: calc(12px * var(--text-scale));
   }
   .suggestions .panel-title h2 {
-    font-size: 17px;
+    font-size: calc(17px * var(--text-scale));
   }
   .suggestions .panel-title button {
     padding: 6px;
@@ -450,7 +456,7 @@ progress::-webkit-progress-value {
     max-width: 24px;
   }
   .stats button strong {
-    font-size: 17px;
+    font-size: calc(17px * var(--text-scale));
   }
 }
 @media (max-width: 1099px) {
@@ -477,7 +483,7 @@ progress::-webkit-progress-value {
     order: 4;
   }
   .agent-grid button {
-    font-size: 14px;
+    font-size: calc(14px * var(--text-scale));
     padding: 12px;
     gap: 8px;
   }
@@ -486,5 +492,40 @@ progress::-webkit-progress-value {
   }
   .overview .repos {
     min-height: 0;
+  }
+}
+
+.overview .panel-title {
+  flex-wrap: wrap;
+}
+.overview .agent-grid button {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.overview .legend > div {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+.overview .legend span {
+  white-space: normal;
+}
+@container (max-width:460px) {
+  .overview .legend > div {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+}
+@container (max-width:370px) {
+  .usage {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .donut {
+    max-width: 155px;
+  }
+}
+@media (max-width: 1250px) {
+  .shell:is([data-font="Large"], [data-font="Extra large"])
+    .overview
+    .agent-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
