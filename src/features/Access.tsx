@@ -10,6 +10,7 @@ import {
 import { listen } from "@tauri-apps/api/event";
 import { call, date, type Access, type AccessRequest } from "./workspaces";
 import "./access.css";
+import { TimeMachine } from "./TimeMachine";
 type Session = {
   access: Access | undefined;
   perform: (r: AccessRequest) => Promise<void>;
@@ -21,6 +22,7 @@ export function AccessGate({ children }: { children: ReactNode }) {
   const [access, set] = useState<Access>(),
     [error, fail] = useState(""),
     [pending, wait] = useState(false);
+  const [exporting, showExport] = useState(false);
   const seq = useRef(0);
   const perform = useCallback(async (r: AccessRequest) => {
     const n = ++seq.current;
@@ -128,6 +130,14 @@ export function AccessGate({ children }: { children: ReactNode }) {
             ) : (
               <>
                 <LicensePanel />
+                {state !== "welcome" &&
+                  (exporting ? (
+                    <TimeMachine locked />
+                  ) : (
+                    <button onClick={() => showExport(true)}>
+                      Export saved files
+                    </button>
+                  ))}
                 <button onClick={() => void perform({ op: "access" })}>
                   Retry
                 </button>

@@ -1,5 +1,67 @@
 use super::*;
 #[test]
+fn selective_recovery_preserves_git_and_survives_source_loss() {
+    let (t, mut w, p) = fixture();
+    w.paths.insert("repo".into(), p.clone());
+    let vault = versions::Vault::open(t.path()).unwrap();
+    fs::write(p.join("one"), "discount").unwrap();
+    git(&p, &["add", "one"]).unwrap();
+    fs::write(p.join("one"), "discount + working edit").unwrap();
+    fs::write(p.join(".env"), "private").unwrap();
+    fs::write(p.join("ü.bin"), [0, 255]).unwrap();
+    let index = fs::read(p.join(".git/index")).unwrap();
+    let refs = git(&p, &["show-ref"]).unwrap();
+    let (s, b) = w.capture("repo", &["ü.bin".into(), ".env".into()]).unwrap();
+    assert!(!s.files.contains_key(".env"));
+    let key = vault.publish(s, &b, "known good".into(), 128).unwrap();
+    drop(vault);
+    fs::write(p.join("one"), "redesign").unwrap();
+    fs::remove_file(p.join("ü.bin")).unwrap();
+    let vault = versions::Vault::open(t.path()).unwrap();
+    let saved = vault.load(&key).unwrap().snapshot;
+    let (mut draft, mut blobs) = w.capture("repo", &[]).unwrap();
+    versions::combine(&mut draft, &saved, &["ü.bin".into()]).unwrap();
+    blobs.extend(vault.blobs(&saved).unwrap());
+    let out = p.with_file_name("recovery");
+    fs::create_dir(&out).unwrap();
+    let grant = Grant::new(&out, Scope::Folders).unwrap();
+    versions::write_copy(&out, &grant, &draft, &blobs).unwrap();
+    assert_eq!(fs::read(out.join("ü.bin")).unwrap(), [0, 255]);
+    assert_eq!(fs::read(out.join("one")).unwrap(), b"redesign");
+    assert!(!p.join("ü.bin").exists());
+    assert_eq!(fs::read(p.join(".git/index")).unwrap(), index);
+    assert_eq!(git(&p, &["show-ref"]).unwrap(), refs);
+    assert!(versions::write_copy(&out, &grant, &draft, &blobs).is_err());
+    fs::rename(&p, p.with_file_name("gone")).unwrap();
+    w.lock();
+    let out = p.with_file_name("export");
+    fs::create_dir(&out).unwrap();
+    versions::write_copy(
+        &out,
+        &Grant::new(&out, Scope::Folders).unwrap(),
+        &saved,
+        &vault.blobs(&saved).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(
+        fs::read(out.join("one")).unwrap(),
+        b"discount + working edit"
+    );
+    fs::remove_file(t.path().join("versions-v1").join(&saved.files["one"].hash)).unwrap();
+    assert!(vault.blobs(&saved).is_err());
+    for bad in [
+        "../p",
+        "a/../../b",
+        ".GiT/config",
+        "x:stream",
+        "a\\b",
+        "node_modules/lib",
+        ".env.local",
+    ] {
+        assert!(!versions::safe(bad))
+    }
+}
+#[test]
 fn locked_state_discards_workers_and_approvals() {
     let mut w = Workspace::default();
     assert_eq!(w.check_access(), Err(license::LOCKED));

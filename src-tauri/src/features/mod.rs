@@ -4,6 +4,7 @@ mod inspection;
 mod license;
 mod locations;
 mod trash;
+mod versions;
 use locations::{Grant, Scope};
 use std::sync::Arc;
 mod appearance;
@@ -78,6 +79,34 @@ pub struct Workspace {
 #[derive(Deserialize)]
 #[serde(tag = "op", rename_all = "camelCase")]
 pub enum Request {
+    Versions,
+    ExportVersion {
+        key: String,
+    },
+    ReviewVersion {
+        id: String,
+        include: Vec<String>,
+    },
+    SaveVersion {
+        id: String,
+        include: Vec<String>,
+        review: String,
+        label: String,
+        limit: u64,
+    },
+    SavedVersion {
+        key: String,
+    },
+    MarkVersion {
+        key: String,
+        action: String,
+    },
+    Recover {
+        id: String,
+        key: String,
+        selected: Vec<String>,
+        review: String,
+    },
     Access,
     StartTrial,
     Activate {
@@ -183,6 +212,17 @@ pub async fn workspace(
         let state = app.state::<Mutex<Workspace>>();
         let mut w = state.lock().map_err(|_| "Restart required")?;
         let dir=app.path().app_local_data_dir().map_err(|_|license::IO)?.join("pro-v1");
+        if matches!(request,Request::Versions|Request::ExportVersion{..}){
+            let vault=versions::Vault::open(&license::private(&dir)?)?;
+            if let Request::ExportVersion{key}=request{
+                let save=vault.load(&key)?;
+                let (p,g)=versions::destination(&save.snapshot)?;
+                let s=vault.load(&key)?.snapshot;
+                versions::write_copy(&p,&g,&s,&vault.blobs(&s)?)?;
+                return Ok(Value::Null)
+            }
+            return vault.timeline()
+        }
         let access=match license::access(&dir,&request,now()){
             Ok(a)=>a,
             Err(e) if matches!(request,Request::Activate{..})=>return Err(e),
@@ -546,6 +586,83 @@ impl Workspace {
         use Request::*;
         match req {
             Access | StartTrial | Activate { .. } => Err(license::LOCKED),
+            Versions | ExportVersion { .. } => Err(license::LOCKED),
+            ReviewVersion { id, include } => {
+                let (s, _) = self.capture(&id, &include)?;
+                let untracked = git(
+                    &self.validated(&id)?,
+                    &["ls-files", "--others", "--exclude-standard", "-z"],
+                )?;
+                Ok(
+                    json!({"review":versions::digest(&s)?,"snapshot":s,"untracked":untracked.split_terminator('\0').filter(|v|versions::safe(v)).collect::<Vec<_>>()}),
+                )
+            }
+            SaveVersion {
+                id,
+                include,
+                review,
+                label,
+                limit,
+            } => {
+                let (s, b) = self.capture(&id, &include)?;
+                if versions::digest(&s)? != review {
+                    return Err("Contents changed. Review again.");
+                }
+                let dir = app
+                    .path()
+                    .app_local_data_dir()
+                    .map_err(|_| license::IO)?
+                    .join("pro-v1");
+                let vault = versions::Vault::open(&dir)?;
+                self.check_access()?;
+                Ok(json!(vault.publish(s, &b, label, limit)?))
+            }
+            SavedVersion { key } => {
+                let v = versions::Vault::open(
+                    &app.path()
+                        .app_local_data_dir()
+                        .map_err(|_| license::IO)?
+                        .join("pro-v1"),
+                )?;
+                let s = v.load(&key)?.snapshot;
+                v.blobs(&s)?;
+                Ok(json!(s))
+            }
+            MarkVersion { key, action } => versions::Vault::open(
+                &app.path()
+                    .app_local_data_dir()
+                    .map_err(|_| license::IO)?
+                    .join("pro-v1"),
+            )?
+            .mark(self, &key, &action),
+            Recover {
+                id,
+                key,
+                selected,
+                review,
+            } => {
+                let v = versions::Vault::open(
+                    &app.path()
+                        .app_local_data_dir()
+                        .map_err(|_| license::IO)?
+                        .join("pro-v1"),
+                )?;
+                let saved = v.load(&key)?.snapshot;
+                let (mut s, _) = self.capture(&id, &[])?;
+                if versions::digest(&s)? != review {
+                    return Err("Review current files again");
+                }
+                versions::combine(&mut s, &saved, &selected)?;
+                let (p, g) = versions::destination(&s)?;
+                let (current, mut b) = self.capture(&id, &[])?;
+                if versions::digest(&current)? != review {
+                    return Err("Checkout changed");
+                }
+                b.extend(v.blobs(&saved)?);
+                self.check_access()?;
+                versions::write_copy(&p, &g, &s, &b)?;
+                Ok(Value::Null)
+            }
             Refresh => Ok(self.snapshot()),
             Propose { scope } => self.propose(scope),
             Accept { ticket, replace } => self.accept(&file, app, ticket, replace),

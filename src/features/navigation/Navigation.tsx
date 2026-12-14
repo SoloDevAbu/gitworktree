@@ -5,6 +5,7 @@ import type { Inventory } from "@/features/workspaces";
 export const primary = [
   "Overview",
   "Projects",
+  "Time Machine",
   "Conflicts",
   "Storage",
   "Activity",
@@ -22,6 +23,7 @@ export const views = [
 ] as const;
 export type View = (typeof views)[number];
 export const descriptions: Record<View, string> = {
+  "Time Machine": "Save working files and recover them in a separate copy.",
   "Merge Studio": "Review changes and combine them in a separate draft.",
   Projects: "Repositories and their local worktrees.",
   Changes: "Staged, unstaged and untracked files.",

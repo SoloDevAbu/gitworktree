@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import * as P from "pixelarticons/react";
 const icons = {
+  "Time Machine": [RefreshCw, P.Reload],
   Projects: [Folder, P.Folder],
   Conflicts: [GitMerge, P.GitMerge],
   Changes: [Code, P.Code],

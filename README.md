@@ -8,6 +8,12 @@ Choose **Start 7-day trial** to begin 168 hours of access. Nothing is charged. S
 
 The native app checks Ed25519 signatures offline. Release engineering must supply the public ring at compile time through `WORKTREE_PUBLIC_KEYS` as comma-separated `id=hex` entries. Without a ring the app accepts no keys. Retain prior public keys when adding a new one. Store the signing material separately and offline. No device identification, account, license server or remote revocation is used. Removing all local state can reset a trial. Keep the original receipt and key.
 
+## Save and recover
+
+In Time Machine choose a checkout and review the files. Select individual untracked files, then save or enable session protection. Leaving that checkout or closing Time Machine stops protection. Recheck the exclusions, including ignored files, generated folders, likely credentials, links and files over 16 MiB. Secret detection is imperfect. Working bytes include unstaged edits on top of staged edits. A save cannot restore Git staging, databases or running services.
+
+The local `pro-v1/versions-v1` store deduplicates SHA-256 content. Back up the whole folder. Captures are limited to 10,000 entries and 128 MiB each. When full, review saves for removal or increase the limit. Unpin before removing. **Mark as working** is your own label. Review a version to select files for a copy of the current tracked checkout. Export writes just the captured files, even after expiry or removal of the original project. Choose an empty local directory outside your checkout. If copying stops, inspect the partial copy and retry in another empty folder.
+
 ## Run locally
 
 Install Git, Node 24, pnpm 10.29.3 and stable Rust with rustfmt and Clippy. Windows requires MSVC C++ Build Tools, the Windows SDK and WebView2. macOS requires Xcode Command Line Tools.

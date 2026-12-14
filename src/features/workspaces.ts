@@ -114,6 +114,25 @@ export type AccessRequest =
   { op: "access" | "startTrial" } | { op: "activate"; key: string };
 type Request =
   | AccessRequest
+  | { op: "versions" }
+  | { op: "exportVersion" | "savedVersion"; key: string }
+  | { op: "reviewVersion"; id: string; include: string[] }
+  | {
+      op: "saveVersion";
+      id: string;
+      include: string[];
+      review: string;
+      label: string;
+      limit: number;
+    }
+  | { op: "markVersion"; key: string; action: string }
+  | {
+      op: "recover";
+      key: string;
+      id: string;
+      selected: string[];
+      review: string;
+    }
   | { op: "trashPreview"; target: string }
   | { op: "trashConfirm"; token: string }
   | { op: "prune"; key: string }

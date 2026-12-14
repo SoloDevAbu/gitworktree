@@ -32,6 +32,7 @@ import {
 } from "@/features/navigation/Navigation";
 import { Overview, Timeline, agents } from "@/features/dashboard/Overview";
 import { latest, summarize } from "@/features/dashboard/metrics";
+import { TimeMachine, WorkspacePicker } from "@/features/TimeMachine";
 import { AccessGate, LicensePanel, Reminder } from "@/features/Access";
 export function App() {
   return (
@@ -397,6 +398,20 @@ export function Workspace() {
                   active={active}
                   select={focus}
                 />
+              ) : view === "Time Machine" ? (
+                <div className="panel">
+                  {id && (
+                    <WorkspacePicker
+                      groups={groups}
+                      id={id}
+                      choose={(value) => {
+                        choose("");
+                        select(value);
+                      }}
+                    />
+                  )}
+                  <TimeMachine key={id} id={id} />
+                </div>
               ) : view === "Conflicts" ? (
                 <Conflicts
                   groups={visible}
