@@ -321,7 +321,34 @@ impl Workspace {
                             return Err("Destination exists or is invalid");
                         }
                         let target = pretty(&dest);
-                        approve(&format!("Create worktree at {target} for {v}?"))?;
+                        let grant = Grant::new(&parent, Scope::Folders)?;
+                        let from = if kind == "newTree" {
+                            inspection::commit(&p, x)?;
+                            x.to_owned()
+                        } else {
+                            git(&p, &["rev-parse", "--verify", &format!("refs/heads/{v}")])?
+                        };
+                        let size = git(&p, &["ls-tree", "-rl", "-z", &from])?
+                            .split_terminator('\0')
+                            .filter_map(|line| {
+                                line.split_once('\t')?
+                                    .0
+                                    .split_whitespace()
+                                    .last()?
+                                    .parse::<u64>()
+                                    .ok()
+                            })
+                            .sum::<u64>();
+                        approve(&format!("Create worktree at {target} for {v} from {from}? Approximately {size} tracked bytes. No local edits or installed dependencies will be copied."))?;
+                        self.check_access()?;
+                        if !grant.valid(&parent)
+                            || self.validated(id)? != p
+                            || !dest
+                                .symlink_metadata()
+                                .is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound)
+                        {
+                            return Err("Destination changed");
+                        }
                         if parent.canonicalize().ok().as_ref() != Some(&parent)
                             || dest.try_exists().unwrap_or(true)
                         {
@@ -332,8 +359,20 @@ impl Workspace {
                                 return Err("Invalid starting commit");
                             }
                             git(&p, &["worktree", "add", "-b", v, "--", &target, x])?;
+                            if dest.canonicalize().as_ref().ok() != Some(&dest)
+                                || metadata(&dest, &self.prefs.roots)? != common
+                            {
+                                return Err("Inspect new worktree before continuing");
+                            }
+                            let key = self.key(&dest);
+                            self.paths.insert(key.clone(), dest);
+                            return Ok(json!(key));
                         } else {
-                            git(&p, &["show-ref", "--verify", &format!("refs/heads/{v}")])?;
+                            if git(&p, &["rev-parse", "--verify", &format!("refs/heads/{v}")])?
+                                != from
+                            {
+                                return Err("Branch changed");
+                            }
                             git(&p, &["worktree", "add", "--", &target, v])?;
                         }
                     }

@@ -32,6 +32,7 @@ import {
 } from "@/features/navigation/Navigation";
 import { Overview, Timeline, agents } from "@/features/dashboard/Overview";
 import { latest, summarize } from "@/features/dashboard/metrics";
+import { Playground } from "@/features/Playground";
 import { TimeMachine, WorkspacePicker } from "@/features/TimeMachine";
 import { AccessGate, LicensePanel, Reminder } from "@/features/Access";
 export function App() {
@@ -398,6 +399,32 @@ export function Workspace() {
                   active={active}
                   select={focus}
                 />
+              ) : view === "Playground" ? (
+                <div className="panel">
+                  {group && row && id ? (
+                    <>
+                      <WorkspacePicker
+                        groups={groups}
+                        id={id}
+                        choose={(value) => {
+                          choose("");
+                          select(value);
+                        }}
+                      />
+                      <Playground
+                        key={id}
+                        group={group}
+                        original={row}
+                        editors={data.editors}
+                        keep={(r) => focus(group, r, "Conflicts")}
+                        create={() => form("New worktree")}
+                        cleanup={() => open("Cleanup", group.key)}
+                      />
+                    </>
+                  ) : (
+                    <p>Choose an approved project first.</p>
+                  )}
+                </div>
               ) : view === "Time Machine" ? (
                 <div className="panel">
                   {id && (
@@ -1123,7 +1150,10 @@ export function Workspace() {
                     </label>
                     <label>
                       New branch starts from
-                      <select name="base">
+                      <select name="base" defaultValue={row?.head}>
+                        <option value={row?.head}>
+                          Selected HEAD · {row?.head.slice(0, 9)}
+                        </option>
                         {group?.branches.map((b) => (
                           <option key={b.name} value={b.oid}>
                             {b.name}

@@ -6,6 +6,7 @@ export const primary = [
   "Overview",
   "Projects",
   "Time Machine",
+  "Playground",
   "Conflicts",
   "Storage",
   "Activity",
@@ -24,6 +25,7 @@ export const views = [
 export type View = (typeof views)[number];
 export const descriptions: Record<View, string> = {
   "Time Machine": "Save working files and recover them in a separate copy.",
+  Playground: "Try a change in a separate worktree.",
   "Merge Studio": "Review changes and combine them in a separate draft.",
   Projects: "Repositories and their local worktrees.",
   Changes: "Staged, unstaged and untracked files.",

@@ -14,6 +14,10 @@ In Time Machine choose a checkout and review the files. Select individual untrac
 
 The local `pro-v1/versions-v1` store deduplicates SHA-256 content. Back up the whole folder. Captures are limited to 10,000 entries and 128 MiB each. When full, review saves for removal or increase the limit. Unpin before removing. **Mark as working** is your own label. Review a version to select files for a copy of the current tracked checkout. Export writes just the captured files, even after expiry or removal of the original project. Choose an empty local directory outside your checkout. If copying stops, inspect the partial copy and retry in another empty folder.
 
+## Compare experiments
+
+Create a branch from the selected commit in Playground. Approve a parent folder in Settings before choosing it for a new worktree. Local edits are excluded. Pick up to two alternatives. Install project dependencies yourself in each copy. Opening a preview runs the local Vite or Next.js entry point using Node from PATH. Check the executable, arguments and folder. Run only trusted projects. They have your account's access to files and the network. The external browser handles pages and redirects. Stop previews before cleaning up. **Run Node tests** requires a tracked `worktree.test.mjs` in the checkout root.
+
 ## Run locally
 
 Install Git, Node 24, pnpm 10.29.3 and stable Rust with rustfmt and Clippy. Windows requires MSVC C++ Build Tools, the Windows SDK and WebView2. macOS requires Xcode Command Line Tools.

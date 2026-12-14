@@ -156,6 +156,8 @@ impl Workspace {
             return Err(e);
         }
         self.stop();
+        self.sessions.clear();
+        self.passed.clear();
         self.watch = None;
         self.paths.clear();
         self.branch_cache.clear();

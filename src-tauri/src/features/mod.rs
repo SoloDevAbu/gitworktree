@@ -3,6 +3,7 @@ mod catalog;
 mod inspection;
 mod license;
 mod locations;
+mod runner;
 mod trash;
 mod versions;
 use locations::{Grant, Scope};
@@ -58,6 +59,8 @@ struct Missing {
 pub struct Workspace {
     prefs: Prefs,
     loaded: bool,
+    sessions: BTreeMap<String, runner::Session>,
+    passed: BTreeMap<String, String>,
     deadline: Option<u64>,
     paths: BTreeMap<String, PathBuf>,
     catalog: catalog::Catalog,
@@ -79,6 +82,11 @@ pub struct Workspace {
 #[derive(Deserialize)]
 #[serde(tag = "op", rename_all = "camelCase")]
 pub enum Request {
+    Runner {
+        id: String,
+        action: String,
+        route: String,
+    },
     Versions,
     ExportVersion {
         key: String,
@@ -663,6 +671,7 @@ impl Workspace {
                 versions::write_copy(&p, &g, &s, &b)?;
                 Ok(Value::Null)
             }
+            Runner { id, action, route } => self.runner(&id, &action, &route),
             Refresh => Ok(self.snapshot()),
             Propose { scope } => self.propose(scope),
             Accept { ticket, replace } => self.accept(&file, app, ticket, replace),
