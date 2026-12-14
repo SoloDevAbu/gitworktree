@@ -1,8 +1,8 @@
 # Worktree execution plan
 
-Worktree helps developers see what parallel coding agents are changing, spot conflicting work and reclaim disk space safely. It runs locally on macOS and Windows. Workspaces created by Claude Code, Cursor, Codex, Antigravity and ordinary Git commands must work without an account or an agent integration.
+Worktree helps developers try changes in parallel, compare running versions, recover earlier work and combine the results visually. It runs locally on macOS and Windows. Workspaces created by Claude Code, Cursor, Codex, Antigravity and ordinary Git commands must work without an account or an agent integration.
 
-Read [AGENTS.md](AGENTS.md) for the stack, code boundaries and commands. The starting application opens an empty window. Product development begins with the audit below.
+Read [AGENTS.md](AGENTS.md) for the stack, code boundaries and commands. Phases 0–8 cover the existing Git workspace foundation. The [Pro implementation plan](PRO-PLAN.md) extends that foundation before phase 9 release qualification. The commercial model is one edition, seven days of full access, then a single $29 lifetime purchase. There is no ongoing free tier or subscription.
 
 ## Working agreement
 
@@ -111,6 +111,21 @@ Use disposable, real Git repositories for tests and UI walkthroughs. Keep fixtur
 
 **Acceptance.** Walk through discovery, inspection, storage and cleanup by keyboard. Verify focus restoration, readable contrast, long paths, resizing and system theme changes. Check every shipped action works with real data.
 
+### 8A–8F. Worktree Pro
+
+**Planned**
+
+Follow the [detailed implementation and acceptance checklist](PRO-PLAN.md) after the existing foundation phases. Keep earlier acceptance gaps visible. Record results here as each phase is verified.
+
+- [ ] 8A. Establish the trial, lifetime license and safe startup behavior with test keys.
+- [ ] 8B. Build Time Machine and prove recovery without modifying the source.
+- [ ] 8C. Build Playground with isolated experiments and comparable local previews.
+- [ ] 8D. Build Merge Studio with conflict choices, checks and reversible integration.
+- [ ] 8E. Connect Overview, the project graph and the end-to-end user journeys.
+- [ ] 8F. Rehearse one-time checkout, license delivery and customer recovery before enabling sales.
+
+**Acceptance.** Pass the Pro workflow and purchase tests with disposable projects and test orders on both platforms. Phase 9 remains the final distribution gate.
+
 ### 9. Release readiness
 
 **Blocked**
@@ -123,6 +138,19 @@ Use disposable, real Git repositories for tests and UI walkthroughs. Keep fixtur
 **Acceptance.** Record Windows NSIS and macOS app build, runtime and signing results separately. CI's unsigned test artifacts do not establish distribution readiness. Deliver a concise report of features, architecture decisions, checks, limitations and remaining blockers.
 
 ## Evidence log
+
+### Pro planning · 14 December 2026
+
+Reviewed the current navigation, startup, IPC dispatch, Git inspection, native actions, app permissions and existing phase gaps. [PRO-PLAN.md](PRO-PLAN.md) records the product decisions, proposed implementation and test scenarios. No feature, payment integration or release check is marked complete by this planning pass.
+
+### Overview and text size - In progress
+
+- [x] Windows appearance persistence and compatibility with older preferences. Font size is shared across themes and preserved during artwork changes.
+- [x] Restore Overview after location setup, including scoped navigation, review candidates and five measured storage categories. Keep initial approval and the full Projects explorer.
+- [x] Verify both themes in headless Chrome with simulated IPC at 1536 × 1024, 1160 × 760 and 750 × 520. No horizontal overflow detected in dashboard panels or navigation across four text sizes. Checked the Add Repository dialog and all four Japan Pixel artwork choices at minimum size.
+- [x] Windows frozen install, lint, format check, 15 frontend tests, strict production build, Rust formatting, Clippy with warnings denied and 14 Rust tests passed. The temporary repository hard-link fixture required the approved run outside the sandbox.
+- [x] Windows Tauri release build passed after retrying outside the sandbox for NSIS tooling. Executable 5,399,552 bytes, up 16,384 bytes. Installer 3,033,154 bytes. No dependency or permission changes. Unsigned development identifier retained.
+- [ ] Native walkthrough and macOS checks remain open.
 
 ### Project Explorer · In progress
 
