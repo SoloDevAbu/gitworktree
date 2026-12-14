@@ -113,7 +113,7 @@ Use disposable, real Git repositories for tests and UI walkthroughs. Keep fixtur
 
 ### 8A–8F. Worktree Pro
 
-**Planned**
+**In progress**
 
 Follow the [detailed implementation and acceptance checklist](PRO-PLAN.md) after the existing foundation phases. Keep earlier acceptance gaps visible. Record results here as each phase is verified.
 
@@ -138,6 +138,24 @@ Follow the [detailed implementation and acceptance checklist](PRO-PLAN.md) after
 **Acceptance.** Record Windows NSIS and macOS app build, runtime and signing results separately. CI's unsigned test artifacts do not establish distribution readiness. Deliver a concise report of features, architecture decisions, checks, limitations and remaining blockers.
 
 ## Evidence log
+
+### Windows Pro work · 14 December 2026
+
+- Foundation 0–3. Preserved the existing development profile. Isolated `pnpm tauri dev --no-watch` rendered folder approval and Git available on 127.0.0.1:1420. Native process 41,291,776 working-set bytes at one observation, excluding WebView2. Existing release binary 5,399,552 bytes. Added grant revalidation before exposing cached groups.
+- Foundation 4–8. Frozen install, lint, format, 15 Vitest tests, strict build, diff check, Rust formatting and Clippy passed on the starting tree. 13/14 sandbox Rust tests passed, hard-link creation denied. Added changed-grant, invalid IPC, dirty switch and stash reordering fixtures. Unchecked foundation acceptance items above remain open, including native platform walkthroughs. Continue local Pro development only, no commercial builds.
+- 8A in progress. Keep the development identifier and test independently. At identifier migration, retain a backup, import appearance separately, present old roots for reapproval before indexing and preserve signed entitlements and original trial times. Never migrate cached grants automatically.
+
+- 8A Windows. Foundation rerun passed all 16 Rust tests outside the sandbox. With licensing, Clippy and 18 Rust tests passed including concurrent starts, deadline, rollback, corrupt state and offline activation with temporary keys. Added ed25519-dalek 2 and sha2 0.11, no new IPC commands or capabilities. Native sleep, Windows ACL audit, cross-platform upgrade rehearsal and full expiry walkthrough remain open. Roll back using the prior binary with a backup of the profile and retain pro-v1 unchanged.
+- 8B in progress. Store reviewed content separately and export only into empty folders.
+
+- 8B Windows. All 20 Rust tests, Clippy, 16 frontend tests and strict build passed. Recovered a Unicode binary alongside a redesign and exported staged plus unstaged bytes after source loss. Verified unchanged index and refs, blocked nonempty destination and missing blob. Corrected a lint issue in timeline loading. No new dependencies. Automatic capture is scoped to the open Time Machine view. Screenshots, power-loss and junction race tests remain open. Rollback must preserve the full versions-v1 folder.
+- 8C in progress. Use the external browser fallback with the existing restrictive CSP.
+
+- 8C Windows. Clippy and all 21 Rust tests passed, including three temporary Node HTTP servers using a Vite-shaped local entry, busy ports, missing dependencies, route validation and independent shutdown. Frontend lint and 16 tests passed. Enabled Windows job-object bindings. External browser only. Real Vite and Next.js, redirect behavior, process-tree stress, saved-version forks, synchronized viewports and screenshots remain open. Stop previews before rollback and keep worktrees.
+- 8D in progress. Rehearse only in a fresh branch, keep nontrivial conflicts editable, require explicit local checks and verified recovery before integration.
+
+- 8D Windows. Clippy, 22 Rust tests, 16 frontend tests, lint and strict build passed. A real linked draft produced a two-parent commit. Missing check and a late write both blocked integration, then a clean fast-forward retained the pre-apply bytes. Separate rerun passed a real conflict with cancellation, exact side selection and unchanged destination. One committed source at a time. Snapshots as merge inputs, section choices and native approval walkthrough remain open. Roll back by exporting the saved pre-apply copy. No dependency changes.
+- 8E in progress. Retain the in-window graph pending second-window isolation review.
 
 ### Pro planning · 14 December 2026
 

@@ -1,6 +1,6 @@
 # Worktree Pro implementation plan
 
-**Planned · 14 December 2026** · [Execution order and evidence log](PLAN.md) · [Engineering rules](AGENTS.md)
+**In progress · 14 December 2026** · [Execution order and evidence log](PLAN.md) · [Engineering rules](AGENTS.md)
 
 The first successful session should let a developer save a working project, try an agent's changes and get back to a known version without entering a Git command. The full release adds side-by-side comparison and a safe way to combine the best changes.
 
@@ -51,18 +51,22 @@ Complete phases 0–8 in [PLAN.md](PLAN.md) in order. Resolve open native checks
 
 ### 8A. Trial and lifetime access
 
+**In progress**
+
 **First implementation slice.** Prove that an existing project can go through trial, expiry and offline activation without losing settings or starting a scan while locked.
 
 - [ ] Add a Rust licensing domain under `src-tauri/src/features`. Use typed operations for status, start trial and activate. Keep trial and license records separate from preferences and catalog data. Persist atomically with user-only permissions. Use an injectable clock and test signing keys in tests only.
-- [ ] Derive access in Rust. A verified lifetime key takes priority over any clock or trial state. Start a trial once and persist its UTC deadline as start + 604,800 seconds. At or after the deadline, require activation. Track the latest observed time, handle small corrections and explain significant rollback or corrupt records with a retry and key entry path. Never replace a valid key on failed entry.
+- [x] Derive access in Rust. A verified lifetime key takes priority over any clock or trial state. Start a trial once and persist its UTC deadline as start + 604,800 seconds. At or after the deadline, require activation. Track the latest observed time, handle small corrections and explain significant rollback or corrupt records with a retry and key entry path. Never replace a valid key on failed entry.
 - [ ] Gate `workspace` in `src-tauri/src/features/mod.rs` before `Workspace::load`, background index and scan dispatch, and normal requests. Allow only explicit startup, activation, recovery, cancellation and safe shutdown operations while locked. Check watcher events, queued jobs and confirmation tokens too. Reject unknown operations by default. Keep access to local `main` only.
 - [ ] Split `src/app/App.tsx` into an access screen and a mounted workspace. Defer `useCatalog`, discovery, listeners and shortcuts until access is valid. Add typed responses in `src/features/workspaces.ts`. Handle expiry on resume, focus, deadline and each native action. Provide accessible activation and retry states in both themes.
 - [ ] On expiry, refuse new work, invalidate outstanding previews, stop watches and cancel read jobs. Stop only app-owned preview processes. Let an already-started atomic write reach a safe boundary, preserve partial drafts and report the outcome. Never terminate an external editor or agent.
-- [ ] Plan an explicit migration from `dev.local.worktree` to the final identifier. Preserve existing preferences with user review of approved locations. Existing testers start their seven days only on opt-in. Updates retain activation and never restart a trial.
+- [x] Plan an explicit migration from `dev.local.worktree` to the final identifier. Preserve existing preferences with user review of approved locations. Existing testers start their seven days only on opt-in. Updates retain activation and never restart a trial.
 
 **Pass when** tests cover first launch, repeated and concurrent starts, one second before and exactly at expiry, sleep, restart, time zone changes, clock changes, corrupt files, invalid keys, early purchase, offline activation and an expired direct IPC call. Verify zero project reads on locked startup and no new scan, watcher or mutation after expiry.
 
 ### 8B. Time Machine
+
+**In progress**
 
 **User outcome.** “Keep my redesign, but bring back the discount field I lost.”
 
@@ -77,6 +81,8 @@ Complete phases 0–8 in [PLAN.md](PLAN.md) in order. Resolve open native checks
 
 ### 8C. Playground
 
+**In progress**
+
 **User outcome.** “Show me the current checkout and two redesigns so I can choose.”
 
 - [ ] Create named experiments from an explicit commit or verified saved version using the existing worktree validation in `actions.rs`. Preview the branch, destination, local edits included and estimated disk impact. Open the selected editor there. Keep external worktrees usable without assigning an agent by guesswork.
@@ -89,6 +95,8 @@ Complete phases 0–8 in [PLAN.md](PLAN.md) in order. Resolve open native checks
 
 ### 8D. Merge Studio
 
+**In progress**
+
 **User outcome.** “Keep the new checkout design and the working discount calculation.”
 
 - [ ] Extend `inspection.rs` and `src/features/git/Inspection.tsx`. Choose a destination and one or two source versions. Show the common base, changed files and outstanding local edits. Distinguish shared paths, predicted conflicts, actual conflicts and unknown coverage. Require explicit capture of uncommitted work before including it.
@@ -100,6 +108,8 @@ Complete phases 0–8 in [PLAN.md](PLAN.md) in order. Resolve open native checks
 **Pass when** independent edits, real conflicts and a clean Git merge with a failing checkout test all produce distinct outcomes. A test failure prevents applying the result. A late write invalidates approval. Verify cancellation, recovery, successful integration and undo against real Git history.
 
 ### 8E. Overview, graph and complete journeys
+
+**In progress**
 
 - [ ] Prioritize **Save version**, **New experiment**, **Continue review** and the latest verified recovery point in `Overview.tsx`. Keep storage and cleanup one click away. Only show actions supported by the selected project.
 - [ ] Update `Navigation.tsx` and command search. Use Overview, Projects, Time Machine, Playground, Merge Studio, Storage and Settings. Keep existing Conflicts under Merge Studio, Activity under Overview and history, stashes and branches under Projects. Preserve keyboard access.
